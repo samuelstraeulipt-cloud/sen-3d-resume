@@ -6,7 +6,10 @@ import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
+// ?style=thoughts loads the thought-bubble version of the character; the default has stickers on the face
+const THOUGHTS = new URLSearchParams(window.location.search).get('style') === 'thoughts'
+const MODEL_URL = `${import.meta.env.BASE_URL}models/${THOUGHTS ? 'me-thoughts.glb' : 'me.glb'}`
+useGLTF.preload(MODEL_URL)
 
 // 聚焦锚点（glb 内 focus-* 空对象），顺序对应履历节点；名单是唯一真源，见 data/focusPoints.ts
 const POINTS = FOCUS_POINTS as readonly string[]
@@ -146,7 +149,7 @@ function Man2({
   }
 
   const get = useThree((s) => s.get)
-  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/me.glb`)
+  const { scene, animations } = useGLTF(MODEL_URL)
 
   // 克隆模型；收集眼睛对象、聚焦锚点对象、glb 自带相机、各锚点景深开关
   const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
@@ -160,6 +163,21 @@ function Man2({
       if (o.isMesh) {
         o.castShadow = true
         o.receiveShadow = true
+      }
+      // Thought bubbles float in the air: show them unlit (true colours, no glare) and slightly below
+      // white so the bloom pass doesn't wash the icons out. They don't cast shadows on the face.
+      if (THOUGHTS && o.isMesh && /^sticker/i.test(o.name)) {
+        const src = Array.isArray(o.material) ? o.material[0] : o.material
+        o.material = new THREE.MeshBasicMaterial({
+          map: src.map,
+          color: new THREE.Color(0.86, 0.86, 0.86),
+          transparent: true,
+          alphaTest: 0.05,
+          side: THREE.DoubleSide,
+          toneMapped: false,
+        })
+        o.castShadow = false
+        o.receiveShadow = false
       }
       if (o.isCamera) glbCam = o
       // 首页锚点：兼容旧名 focus-start 与 intro3d 统一命名 focus-0
