@@ -8,7 +8,7 @@ import { useEffect } from 'react'
 // NODE_LINE (30 %) of the viewport height.
 const NODE_LINE = 0.3
 const DURATION = 1100 // ms per glide
-const QUIET_GAP = 180 // ms without wheel events that marks a new gesture (ignores trackpad inertia)
+const QUIET_GAP = 140 // ms without wheel events that marks the end of a gesture
 
 function stops(): { points: number[]; worksStart: number } {
   const y = window.scrollY
@@ -65,20 +65,38 @@ export function useStepScroll() {
       if (target !== undefined) glide(target)
     }
 
+    // Trackpads send a stream of wheel events: a ramp up while the fingers move, then a long
+    // fading "inertia" tail. We add up the deltas until they clearly mean "go", take one step,
+    // then stay locked until the stream goes quiet OR a sudden jump in strength shows a new flick.
+    let locked = false
+    let accum = 0
+    let lastAbs = 0
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return // pinch-zoom
-      const dir = Math.sign(e.deltaY)
+      const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY
+      const dir = Math.sign(d)
       if (!dir || !inStepZone(dir)) return
       e.preventDefault()
       const now = performance.now()
       const gap = now - lastWheel
+      const abs = Math.abs(d)
       lastWheel = now
-      if (animating || now - glideEnd < 250) return
-      // A new gesture = a pause in the wheel stream. A short pause with only a tiny delta is the
-      // trackpad's inertia fading out, not the person flicking again.
-      const fresh = gap > 600 || (gap > QUIET_GAP && Math.abs(e.deltaY) >= 25)
-      if (!fresh) return
-      step(dir)
+      if (gap > QUIET_GAP) {
+        locked = false
+        accum = 0
+      } else if (locked && !animating && now - glideEnd > 150 && abs >= 12 && abs > lastAbs * 1.6) {
+        locked = false // fresh flick on top of the old inertia
+        accum = 0
+      }
+      lastAbs = abs
+      if (locked || animating) return
+      if (Math.sign(accum) !== dir) accum = 0
+      accum += d
+      if (Math.abs(accum) >= 30) {
+        locked = true
+        accum = 0
+        step(dir)
+      }
     }
 
     const onKey = (e: KeyboardEvent) => {
