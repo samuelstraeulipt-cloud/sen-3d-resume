@@ -43,6 +43,32 @@ function SectionCard({
 }) {
   const [coverError, setCoverError] = useState(false)
   const cover = SECTION_COVERS[section.id]
+  if (section.contact) {
+    // Closing card: big heading and two contact links (mirrors "Reach out" on samuelstraeuli.com)
+    return (
+      <div className="wk-card wk-card--contact">
+        <div className="wk-card-head">
+          <span className="wk-card-no">{section.no}</span>
+          <h3 className="wk-contact-title">{section.title}</h3>
+          <span className="wk-card-tagline">{section.tagline}</span>
+        </div>
+        <div className="wk-contact-links">
+          {section.contact.map((c) => (
+            <a
+              key={c.label}
+              className="wk-contact-link"
+              href={c.href}
+              {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              <span className="wk-contact-label">{c.label}</span>
+              <span className="wk-contact-value">{c.value}</span>
+              <span className="wk-contact-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )
+  }
   if (section.diagram) {
     // One project per card: title, lead, the white diagram, then the buttons
     return (
@@ -316,16 +342,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
       </div>
 
       <footer className="site-footer">
-        <div className="sf-contact">
-          <span className="sf-name">Samuel Sträuli</span>
-          <a href="mailto:samuel.straeuli@gmail.com">samuel.straeuli@gmail.com</a>
-          <a href="https://www.linkedin.com/in/samuel-str%C3%A4uli-5351881aa/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href="https://samuelstraeuli.com" target="_blank" rel="noopener noreferrer">samuelstraeuli.com ↗</a>
-        </div>
-        <p className="sf-credit">
-          Original 3D portfolio code by{' '}
-          <a href="https://github.com/dayinji/sen-3d-resume" target="_blank" rel="noopener noreferrer">Sen Zheng</a>
-        </p>
+        <p className="sf-credit">© 2026 Samuel Sträuli</p>
       </footer>
 
       <AnimatePresence>

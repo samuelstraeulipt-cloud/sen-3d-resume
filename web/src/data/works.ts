@@ -41,6 +41,8 @@ export interface WorkSection {
   lead?: string
   actions?: { label: string; href: string }[]
   slug?: string
+  // The closing contact card ("Reach out"): replaces the diagram with big contact links
+  contact?: { label: string; value: string; href: string }[]
 }
 
 export interface WorksLang {
@@ -106,6 +108,16 @@ const SECTIONS: WorkSection[] = [
         lead: 'ClassPass guests book on ClassPass, but the studio runs on SportsNow. The skill books every missing guest into the right class under their real name – and never creates a duplicate.',
         diagram: `${import.meta.env.BASE_URL}diagrams/classpass.png`,
         slug: 'classpass-sync',
+      },
+      {
+        id: 'reach-out',
+        no: '06',
+        title: 'Reach out to move the needle together!',
+        tagline: 'Open to internships and graduate roles in Zürich & Zug',
+        contact: [
+          { label: 'Email', value: 'samuel.straeuli@gmail.com', href: 'mailto:samuel.straeuli@gmail.com' },
+          { label: 'LinkedIn', value: 'Samuel Sträuli', href: 'https://www.linkedin.com/in/samuel-str%C3%A4uli-5351881aa/' },
+        ],
       },
     ]
 
