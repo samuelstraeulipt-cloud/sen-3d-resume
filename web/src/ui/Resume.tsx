@@ -1,25 +1,6 @@
 import { motion } from 'framer-motion'
-import { ZooopLogo } from './ZooopLogo'
 import { SOCIAL_ICONS } from './SocialIcons'
 import { FOCUS_POINTS } from '../data/focusPoints'
-
-const SOCIAL_LINKS = [
-  {
-    id: 'douyin',
-    label: '抖音',
-    href: 'https://www.douyin.com/user/MS4wLjABAAAAlmQDgHf0NlbsjrfWENm8LyrIikxSRRq7mzlzQSIStQJkV7Ju52B6A55zw5TUDU5d',
-  },
-  {
-    id: 'bilibili',
-    label: 'B站',
-    href: 'https://space.bilibili.com/275344092?spm_id_from=333.937.0.0',
-  },
-  {
-    id: 'xiaohongshu',
-    label: '小红书',
-    href: 'https://www.xiaohongshu.com/user/profile/5ceba8c8000000000502fd69',
-  },
-]
 
 // 履历数据（双语）。英文为译稿，可按需润色。
 interface ResumeGroup {
@@ -39,107 +20,64 @@ interface ResumeEntry {
   points?: string[]
   groups?: ResumeGroup[]
 }
+const ENTRIES: ResumeEntry[] = [
+  {
+    period: '2019 – Now',
+    place: 'Linear Progression Personal Training · Zürich',
+    role: 'Founder & Self-Employed Personal Trainer',
+    points: [
+      'Built a one-to-one strength & nutrition coaching business from scratch — up to 15 active clients',
+      'Owned the full customer journey: acquisition, onboarding, pricing and billing',
+      'AI agents now run invoicing, emails and calendar — saving 4–6 hours every week',
+      'Living a dream I built myself, knowing it would one day lead to the next chapter. That chapter is now.',
+    ],
+  },
+  {
+    period: '2020 – 2025',
+    place: 'MC Zürich AG · Zürich',
+    role: 'Marketing & Web Development (part-time)',
+    points: [
+      'Family-office property management firm — I owned its marketing strategy and digital presence',
+      'Planned and optimised Google Ads campaigns with click-through rates from 5% to over 10%',
+      'Grew organic traffic through on-page SEO; built and maintained the corporate website',
+    ],
+  },
+  {
+    period: '2025 – 2027',
+    place: 'ZHAW School of Management and Law · Winterthur',
+    role: 'MSc Banking & Finance — Digital Banking & Innovation',
+    points: [
+      'Chose the innovation track out of a passion for where finance is heading · GPA 5.14 / 6.0',
+      'Master thesis: “AI Investment Committee” — multi-agent LLMs that debate and vote on investments',
+      'Earlier: BSc International Management (2017–2020), incl. an exchange at Northumbria University, UK',
+    ],
+  },
+  {
+    period: '2026 – 2027',
+    place: 'SKEMA Business School · Paris',
+    role: 'Academic Exchange — Sustainable Finance & Fintech',
+    points: [
+      'Ranked #2 in the Financial Times Masters in Finance ranking 2026',
+      'Amazing teachers who changed how I see finance and fintech',
+      'Algorithm design, big data & AI, Python, blockchain & crypto assets, valuation',
+    ],
+  },
+  {
+    period: '2026 – Now',
+    place: 'BLG Sports Club · Zürich',
+    role: 'AI Automation Specialist',
+    points: [
+      'Built BLG TeamHub — the staff app 32 employees use every day for absences, shift cover and front-desk scheduling',
+      'Live schedule sync from the SportsNow API, payroll hours and calendar subscriptions',
+      'An AI skill syncs ClassPass bookings into SportsNow weekly; next up: automated inventory ordering',
+    ],
+  },
+]
+
+// 履历数据：英文为主，中文开关已隐藏，两种语言共用同一份内容。
 const RESUME: Record<'en' | 'zh', { title: string; entries: ResumeEntry[] }> = {
-  en: {
-    title: 'Résumé',
-    entries: [
-      {
-        period: '2013 – 2017',
-        place: 'Sun Yat-sen University',
-        role: 'B.S. in Software Engineering',
-      },
-      {
-        period: '2017 – 2020',
-        place: 'HOTSAR Studio · Shanghai',
-        role: 'Co-founder',
-        logo: { src: `${import.meta.env.BASE_URL}images/hotsar.jpg`, alt: 'HOTSAR' },
-        points: [
-          'Co-founder · team of 20+',
-          'Clients: Alibaba brands, Tencent, NetEase, DiDi, China Resources, McDonald’s…',
-          'Work: development / creative direction / animation / team management',
-        ],
-      },
-      {
-        period: '2020 – 2025',
-        place: 'Bad Printer Studio · Shenzhen',
-        role: 'Founder',
-        logo: { src: `${import.meta.env.BASE_URL}images/bp.png`, alt: 'Bad Printer Studio' },
-        points: [
-          'Founder · team of 14',
-          'Clients: Honor of Kings / Trip.com / ByteDance / Kuaishou / VIVO / Tecno / Xiaomi / IM Motors…',
-          'Work: team management / creative direction / animation / development',
-        ],
-      },
-      {
-        period: '2025 – Now',
-        place: 'Content Creator',
-        groups: [
-          {
-            heading: '小郑还挺忙',
-            logoImg: `${import.meta.env.BASE_URL}images/buzyzheng.png`,
-            sub: 'tech-DIY creator',
-            items: ['120K on Douyin · 87K on Bilibili · 23K on Xiaohongshu'],
-            links: SOCIAL_LINKS,
-          },
-        ],
-      },
-      {
-        period: '2026 – Now',
-        place: 'Indie Developer',
-        groups: [{ logo: 'zooop', sub: 'AI creation platform', link: 'https://zooop.ai/' }],
-      },
-    ],
-  },
-  zh: {
-    title: 'Résumé',
-    entries: [
-      {
-        period: '2013 – 2017',
-        place: '中山大学',
-        role: '软件工程 · 本科',
-      },
-      {
-        period: '2017 – 2020',
-        place: 'HOTSAR 工作室 · 上海',
-        role: '联合创始人',
-        logo: { src: `${import.meta.env.BASE_URL}images/hotsar.jpg`, alt: 'HOTSAR' },
-        points: [
-          '联合创始人，团队人数 20+',
-          '服务客户：阿里系品牌、腾讯、网易、滴滴、华润、麦当劳…',
-          '负责：技术开发 / 创意策划 / 动画制作 / 团队管理',
-        ],
-      },
-      {
-        period: '2020 – 2025',
-        place: '坏打印机工作室 · 深圳',
-        role: '创始人',
-        logo: { src: `${import.meta.env.BASE_URL}images/bp.png`, alt: '坏打印机工作室' },
-        points: [
-          '创始人，团队人数 14',
-          '服务客户：王者荣耀 / 携程 / 字节 / 快手 / VIVO / 传音 / 小米…',
-          '负责：团队管理 / 创意策划 / 动画制作 / 技术开发',
-        ],
-      },
-      {
-        period: '2025 – 至今',
-        place: '自媒体博主',
-        groups: [
-          {
-            heading: '小郑还挺忙',
-            logoImg: `${import.meta.env.BASE_URL}images/buzyzheng.png`,
-            sub: '科技 DIY 博主',
-            items: ['抖音 12 万 · B站 8.7 万 · 小红书 2.3 万 关注'],
-            links: SOCIAL_LINKS,
-          },
-        ],
-      },
-      {
-        period: '2026 – 至今',
-        place: '独立开发',
-        groups: [{ logo: 'zooop', sub: 'AI 创作平台', link: 'https://zooop.ai/' }],
-      },
-    ],
-  },
+  en: { title: 'Résumé', entries: ENTRIES },
+  zh: { title: 'Résumé', entries: ENTRIES },
 }
 
 // 履历条目依次对应 glb 里的聚焦锚点（相机停靠点），顺序须与 entries 一致。
@@ -158,17 +96,7 @@ const itemV = {
 
 function Group({ group }: { group: ResumeGroup }) {
   const heading =
-    group.logo === 'zooop' ? (
-      <a
-        className="zooop-logo-link"
-        href={group.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="ZOOOP"
-      >
-        <ZooopLogo className="zooop-logo" animated />
-      </a>
-    ) : group.link ? (
+    group.link ? (
       <a className="about-link" href={group.link} target="_blank" rel="noopener noreferrer">
         {group.heading}
       </a>

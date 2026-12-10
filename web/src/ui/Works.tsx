@@ -287,6 +287,19 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
         </div>
       </div>
 
+      <footer className="site-footer">
+        <div className="sf-contact">
+          <span className="sf-name">Samuel Sträuli</span>
+          <a href="mailto:samuel.straeuli@gmail.com">samuel.straeuli@gmail.com</a>
+          <a href="https://www.linkedin.com/in/samuel-str%C3%A4uli-5351881aa/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="https://samuelstraeuli.com" target="_blank" rel="noopener noreferrer">samuelstraeuli.com ↗</a>
+        </div>
+        <p className="sf-credit">
+          Original 3D portfolio code by{' '}
+          <a href="https://github.com/dayinji/sen-3d-resume" target="_blank" rel="noopener noreferrer">Sen Zheng</a>
+        </p>
+      </footer>
+
       <AnimatePresence>
         {active && (
           <WorkDetail
