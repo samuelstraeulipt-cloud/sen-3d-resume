@@ -296,6 +296,7 @@ function Man2({
   const galleryEl = useRef<any>(null)
 
   // 复用对象，避免每帧分配
+  const exitSmooth = useRef(0)
   const frameSmooth = useRef(0)
   const posA = useRef(new THREE.Vector3())
   const posB = useRef(new THREE.Vector3())
@@ -356,6 +357,7 @@ function Man2({
     //    履历区 0–RESUME_FRAMES（节点 i→(i+1)·50）；作品区 = 入场（屏幕滑入）+ 首板块横移，直到末帧
     let frameTarget = THREE.MathUtils.clamp((sTarget + 1) * FRAMES_PER_NODE, 0, RESUME_FRAMES)
     let inWorks = false
+    let worksExit = 0 // 0 → 1 while the first Works card slides in: the character leaves to the left
     if (!galleryEl.current) galleryEl.current = document.querySelector('.wk-gallery')
     if (galleryEl.current) {
       const ih = window.innerHeight
@@ -375,6 +377,7 @@ function Man2({
           const scrolled = THREE.MathUtils.clamp(-rectTop, 0, range)
           const pB = THREE.MathUtils.clamp(scrolled / window.innerWidth, 0, 1)
           frameTarget = entranceEnd + (totalFrames - entranceEnd) * pB
+          worksExit = pB
         }
       }
     }
@@ -474,6 +477,15 @@ function Man2({
       if (camera.fov !== glbCam.fov) {
         camera.fov = glbCam.fov
         camera.updateProjectionMatrix()
+      }
+      // Works: slide the character out to the left as the project cards come in, so the cards
+      // are easy to read (the camera moves right; the gradient background is unaffected).
+      exitSmooth.current += (worksExit - exitSmooth.current) * Math.min(1, dt * 6)
+      if (exitSmooth.current > 0.001) {
+        const dist = camera.position.distanceTo(focusRef.current)
+        const halfW = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect
+        const e = THREE.MathUtils.smoothstep(exitSmooth.current, 0, 1)
+        camera.translateX(halfW * 1.9 * e)
       }
     }
 
