@@ -6,9 +6,10 @@ import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
-// ?style=thoughts loads the thought-bubble version of the character; the default has stickers on the face
-const THOUGHTS = new URLSearchParams(window.location.search).get('style') === 'thoughts'
-const MODEL_URL = `${import.meta.env.BASE_URL}models/${THOUGHTS ? 'me-thoughts.glb' : 'me.glb'}`
+// Default: thought bubbles floating round the head (me.glb). ?style=stickers loads the older
+// version with the stickers on the face (me-stickers.glb).
+const THOUGHTS = new URLSearchParams(window.location.search).get('style') !== 'stickers'
+const MODEL_URL = `${import.meta.env.BASE_URL}models/${THOUGHTS ? 'me.glb' : 'me-stickers.glb'}`
 useGLTF.preload(MODEL_URL)
 
 // 聚焦锚点（glb 内 focus-* 空对象），顺序对应履历节点；名单是唯一真源，见 data/focusPoints.ts
