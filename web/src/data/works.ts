@@ -35,6 +35,12 @@ export interface WorkSection {
   groups?: WorkGroup[]
   awards?: string[]
   footer?: string
+  // Project sections (one per thing built with Claude): a big white-on-transparent diagram,
+  // a short lead, buttons, and the slug of the detail page opened by "Details".
+  diagram?: string
+  lead?: string
+  actions?: { label: string; href: string }[]
+  slug?: string
 }
 
 export interface WorksLang {
@@ -53,50 +59,53 @@ export interface WorksLang {
 
 const SECTIONS: WorkSection[] = [
       {
-        id: 'automation',
+        id: 'teamhub',
         no: '01',
-        title: 'AI Automation',
-        tagline: 'Built with Claude Code',
-        items: [
-          { name: 'BLG TeamHub', meta: 'Staff web app · 32 daily users', tags: ['Live demo'], slug: 'blg-teamhub', link: 'https://claude.ai/artifact/11KqaY4GNppHWvVB9vyQ9Y' },
-          { name: 'Personal Trainer Admin Assistant', meta: 'Weekly admin from 1–2 h to 10 min', tags: ['Free download'], slug: 'pt-admin-assistant', link: 'https://samuelstraeuli.com/wp-content/uploads/2026/09/personal-trainer-admin-assistant.zip' },
-          { name: 'AI Programming Assistant', meta: 'Claude Skill · 4-week strength cycles', tags: ['Free download'], slug: 'training-plan', link: 'https://samuelstraeuli.com/wp-content/uploads/2026/09/training-plan-generator.zip' },
-          { name: 'AI Second Brain', meta: 'Obsidian + Claude Code knowledge graph', slug: 'second-brain' },
-          { name: 'ClassPass → SportsNow sync', meta: 'AI skill · runs weekly', slug: 'classpass-sync' },
-        ],
-        footer: 'Claude Skills · Process automation · AI workflow design · Python · APIs',
+        title: 'BLG TeamHub',
+        tagline: 'Web app · built with Claude Code for BLG Sports Club',
+        lead: 'The staff app my team of 32 uses every day: a coach ticks a session they can\'t make, it goes out for cover, an admin confirms – no message threads, no spreadsheets.',
+        diagram: `${import.meta.env.BASE_URL}diagrams/teamhub.png`,
+        actions: [{ label: 'Open the live demo ↗', href: 'https://claude.ai/artifact/11KqaY4GNppHWvVB9vyQ9Y' }],
+        slug: 'blg-teamhub',
       },
       {
-        id: 'research',
+        id: 'admin-assistant',
         no: '02',
-        title: 'Finance & Research',
-        tagline: 'ZHAW · SKEMA',
-        items: [
-          { name: 'AI Investment Committee', meta: 'Master thesis · multi-agent LLMs debate & vote on investments', slug: 'ai-investment-committee' },
-          { name: 'Fintech & Sustainable Finance', meta: 'SKEMA Paris exchange · FT #2 Masters in Finance', slug: 'skema-fintech' },
-        ],
-        footer: 'Python (pandas, NumPy, scikit-learn) · Power BI · Bloomberg · Refinitiv',
+        title: 'Personal Trainer Admin Assistant',
+        tagline: 'Claude Skills · Google Calendar · Gmail',
+        lead: 'Runs the back office of my coaching business: it checks last week against my calendar, plans next week and bills at the right moment. Weekly admin went from 1–2 hours to 10 minutes.',
+        diagram: `${import.meta.env.BASE_URL}diagrams/admin.png`,
+        actions: [{ label: 'Download the setup (.zip)', href: 'https://samuelstraeuli.com/wp-content/uploads/2026/09/personal-trainer-admin-assistant.zip' }],
+        slug: 'pt-admin-assistant',
       },
       {
-        id: 'marketing',
+        id: 'training-plan',
         no: '03',
-        title: 'Marketing & Web',
-        tagline: 'MC Zürich AG',
-        items: [
-          { name: 'Google Ads strategy', meta: 'CTR from 5% to over 10%', slug: 'google-ads' },
-          { name: 'SEO & corporate website', meta: 'Organic growth · Joomla', slug: 'seo-website' },
-        ],
+        title: 'AI Programming Assistant',
+        tagline: 'Claude Skill · 10+ years of coaching knowledge',
+        lead: 'Asks four questions, then writes a complete 4-week strength cycle with progression, log fields and a print-ready PDF. Saves me about two hours a week.',
+        diagram: `${import.meta.env.BASE_URL}diagrams/training.png`,
+        actions: [{ label: 'Download the skill (.zip)', href: 'https://samuelstraeuli.com/wp-content/uploads/2026/09/training-plan-generator.zip' }],
+        slug: 'training-plan',
       },
       {
-        id: 'performance',
+        id: 'second-brain',
         no: '04',
-        title: 'Coaching & Competing',
-        tagline: 'Linear Progression · CrossFit',
-        items: [
-          { name: 'Linear Progression Personal Training', meta: 'Founded 2019 · up to 15 active clients', slug: 'linear-progression' },
-          { name: 'CrossFit — elite team division', meta: 'Swiss Throwdown 2023 · 1st place', slug: 'crossfit' },
-        ],
-        awards: ['Swiss Throwdown 1st', 'French Throwdown 3rd', 'French Throwdown 4th'],
+        title: 'AI Second Brain',
+        tagline: 'Obsidian + Claude Code · personal knowledge system',
+        lead: 'My agent answers from sources I trust – papers, books, lectures, my own notes – linked into one knowledge graph, instead of the open internet.',
+        diagram: `${import.meta.env.BASE_URL}diagrams/brain.png`,
+        actions: [{ label: 'Watch the method ↗', href: 'https://www.youtube.com/watch?v=5EnC6RQDF3A' }],
+        slug: 'second-brain',
+      },
+      {
+        id: 'classpass-sync',
+        no: '05',
+        title: 'ClassPass → SportsNow sync',
+        tagline: 'AI skill · runs every week for BLG Sports Club',
+        lead: 'ClassPass guests book on ClassPass, but the studio runs on SportsNow. The skill books every missing guest into the right class under their real name – and never creates a duplicate.',
+        diagram: `${import.meta.env.BASE_URL}diagrams/classpass.png`,
+        slug: 'classpass-sync',
       },
     ]
 
@@ -131,12 +140,7 @@ export const WORKS: Record<'zh' | 'en', WorksLang> = {
 
 // 板块配图（横向画廊每张卡片左侧的整高封面）。放到 public/works/covers/ 下。
 // 缺图时左栏用大编号渐变占位，放入图片后自动点亮。
-export const SECTION_COVERS: Record<string, string> = {
-  automation: `${import.meta.env.BASE_URL}works/covers/automation.jpg`,
-  research: `${import.meta.env.BASE_URL}works/covers/research.jpg`,
-  marketing: `${import.meta.env.BASE_URL}works/covers/marketing.jpg`,
-  performance: `${import.meta.env.BASE_URL}works/covers/performance.jpg`,
-}
+export const SECTION_COVERS: Record<string, string> = {}
 
 // 统计一个板块的作品数（items 或 groups 求和），用于索引行 hover 显示
 export function sectionCount(section: WorkSection): number {

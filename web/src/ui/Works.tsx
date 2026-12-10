@@ -43,6 +43,34 @@ function SectionCard({
 }) {
   const [coverError, setCoverError] = useState(false)
   const cover = SECTION_COVERS[section.id]
+  if (section.diagram) {
+    // One project per card: title, lead, the white diagram, then the buttons
+    return (
+      <div className="wk-card wk-card--project">
+        <div className="wk-card-head">
+          <span className="wk-card-no">{section.no}</span>
+          <h3 className="wk-card-title">{section.title}</h3>
+          <span className="wk-card-tagline">{section.tagline}</span>
+        </div>
+        {section.lead && <p className="wk-card-lead">{section.lead}</p>}
+        <div className="wk-card-diagram">
+          <img src={section.diagram} alt={`How ${section.title} works`} loading="lazy" />
+        </div>
+        <div className="wk-card-actions">
+          {section.actions?.map((a, i) => (
+            <a key={i} className="wk-btn wk-btn--primary" href={a.href} target="_blank" rel="noopener noreferrer">
+              {a.label}
+            </a>
+          ))}
+          {section.slug && (
+            <button className="wk-btn" onClick={() => onOpen({ name: section.title, meta: section.tagline, slug: section.slug })}>
+              Details →
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="wk-card">
       <div className="wk-card-head">
