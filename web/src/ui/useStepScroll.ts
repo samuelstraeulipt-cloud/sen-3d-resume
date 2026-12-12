@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 // The résumé stop positions mirror Scene.tsx: a stop is "reached" when its entry's top sits at
 // NODE_LINE (30 %) of the viewport height.
 const NODE_LINE = 0.3
-const DURATION = 1100 // ms per glide
+const DURATION = 750 // ms per glide
 const QUIET_GAP = 140 // ms without wheel events that marks the end of a gesture
 
 function stops(): { points: number[]; end: number } {
@@ -29,24 +29,29 @@ export function useStepScroll() {
     let animating = false
     let raf = 0
     let lastWheel = 0
-    let glideEnd = 0
     let touchY: number | null = null
 
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
+    let glideTarget = 0
+    let stepAt = 0
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
     const glide = (to: number) => {
       const from = window.scrollY
       if (Math.abs(to - from) < 2) return
+      // A new step while still gliding continues smoothly from the current speed (ease-out);
+      // a fresh step from rest eases in and out.
+      const curve = animating ? easeOut : ease
       animating = true
+      glideTarget = to
       const start = performance.now()
       const dur = reduce ? 250 : DURATION
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / dur)
-        window.scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' as ScrollBehavior })
+        window.scrollTo({ top: from + (to - from) * curve(t), behavior: 'instant' as ScrollBehavior })
         if (t < 1) raf = requestAnimationFrame(tick)
         else {
           animating = false
-          glideEnd = performance.now()
         }
       }
       cancelAnimationFrame(raf)
@@ -61,11 +66,16 @@ export function useStepScroll() {
       return y < end - 2 || (dir < 0 && y <= end + 2)
     }
 
+    // One step from where the page is heading: pressing again mid-glide goes on to the next stop
+    // straight away instead of being ignored.
     const step = (dir: number) => {
       const { points } = stops()
-      const y = window.scrollY
+      const y = animating ? glideTarget : window.scrollY
       const target = dir > 0 ? points.find((p) => p > y + 4) : [...points].reverse().find((p) => p < y - 4)
-      if (target !== undefined) glide(target)
+      if (target !== undefined) {
+        stepAt = performance.now()
+        glide(target)
+      }
     }
 
     // Trackpads send a stream of wheel events: a ramp up while the fingers move, then a long
@@ -87,12 +97,12 @@ export function useStepScroll() {
       if (gap > QUIET_GAP) {
         locked = false
         accum = 0
-      } else if (locked && !animating && now - glideEnd > 150 && abs >= 12 && abs > lastAbs * 1.6) {
+      } else if (locked && now - stepAt > 350 && abs >= 12 && abs > lastAbs * 1.6) {
         locked = false // fresh flick on top of the old inertia
         accum = 0
       }
       lastAbs = abs
-      if (locked || animating) return
+      if (locked) return
       if (Math.sign(accum) !== dir) accum = 0
       accum += d
       if (Math.abs(accum) >= 30) {
@@ -110,7 +120,7 @@ export function useStepScroll() {
       const dir = down ? 1 : up ? -1 : 0
       if (!dir || !inStepZone(dir)) return
       e.preventDefault()
-      if (!animating) step(dir)
+      if (!e.repeat) step(dir)
     }
 
     const onTouchStart = (e: TouchEvent) => {
@@ -126,7 +136,7 @@ export function useStepScroll() {
       const dy = touchY - (e.changedTouches[0]?.clientY ?? touchY)
       touchY = null
       const dir = Math.sign(dy)
-      if (Math.abs(dy) < 30 || !inStepZone(dir) || animating) return
+      if (Math.abs(dy) < 30 || !inStepZone(dir)) return
       step(dir)
     }
 
