@@ -93,21 +93,12 @@ const SECTIONS: WorkSection[] = [
       {
         id: 'second-brain',
         no: '04',
-        title: 'AI Second Brain',
+        title: 'Second Brain',
         tagline: 'Obsidian + Claude Code · personal knowledge system',
         lead: 'My agent answers from sources I trust – papers, books, lectures, my own notes – linked into one knowledge graph, instead of the open internet.',
         diagram: `${import.meta.env.BASE_URL}diagrams/brain.png`,
         actions: [{ label: 'Watch the method ↗', href: 'https://www.youtube.com/watch?v=5EnC6RQDF3A' }],
         slug: 'second-brain',
-      },
-      {
-        id: 'classpass-sync',
-        no: '05',
-        title: 'ClassPass → SportsNow sync',
-        tagline: 'AI skill · runs every week for BLG Sports Club',
-        lead: 'ClassPass guests book on ClassPass, but the studio runs on SportsNow. The skill books every missing guest into the right class under their real name – and never creates a duplicate.',
-        diagram: `${import.meta.env.BASE_URL}diagrams/classpass.png`,
-        slug: 'classpass-sync',
       },
       {
         id: 'reach-out',

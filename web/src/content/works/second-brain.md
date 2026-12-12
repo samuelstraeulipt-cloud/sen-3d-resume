@@ -1,5 +1,5 @@
 ---
-title: AI Second Brain
+title: Second Brain
 year: 2026
 role: Personal knowledge system
 tags: [Obsidian, Claude Code, Knowledge graph]
