@@ -1652,7 +1652,7 @@ canvas {
 }
 
 /* B — left column over a dark side fade */
-.hero--b { justify-content: center; align-items: flex-start; padding: 0 0 0 clamp(24px, 7vw, 120px); }
+.hero--b { position: relative; justify-content: center; align-items: flex-start; padding: 0 0 0 clamp(24px, 7vw, 120px); }
 .hero--b::before {
   content: '';
   position: fixed;
