@@ -8,6 +8,8 @@ import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
 // Default: thought bubbles floating round the head (me.glb). ?style=stickers loads the older
 // version with the stickers on the face (me-stickers.glb).
+// Phones / touch screens: no look-around; résumé framing puts the bubble in the upper part of the screen
+const IS_PHONE = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches === true || window.innerWidth <= 640)
 // Drag-to-turn on the first page: on unless the address has ?spin=0
 const SPIN_ON = (() => { try { return new URLSearchParams(window.location.search).get('spin') !== '0' } catch { return true } })()
 const THOUGHTS = new URLSearchParams(window.location.search).get('style') !== 'stickers'
@@ -20,7 +22,7 @@ const M = POINTS.length // 时间轴节点数（= 履历条数），从名单推
 const RESUME_FRAMES = M * FRAMES_PER_NODE // 履历区帧数：每节点 FRAMES_PER_NODE 帧（节点 k → 第 k·50 帧）
 const WORKS_ENTRANCE = 50 // 作品区"入场"（画廊屏幕从底部滑入覆盖）占的帧数
 const FPS = 24 // 所有 clip @24fps 共享时间轴；相机动画总帧数运行时从 CameraAction clip 读（见 totalFrames）
-const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该高度(从上 30%)时锁定为该节点
+const NODE_LINE = typeof window !== 'undefined' && window.innerWidth <= 640 ? 0.4 : 0.3 // phones: 0.4 (matches useStepScroll) · 节点"终点"参考线：条目顶部到达视口该高度(从上 30%)时锁定为该节点
 
 // 上下渐变背景球（包裹相机），两端颜色可调
 function GradientBackground() {
@@ -137,6 +139,9 @@ function Man2({
     parallaxEase: 0.1,
     mobilePullback: 1.2,
     mobileTimelineShift: 0.12,
+    // mobileTimelineLift: on phones during the résumé, move the focused bubble up the screen
+    // (share of half the screen height: 0.64 ≈ bubble centred 18 % from the top)
+    mobileTimelineLift: 0.64,
   }
 
   const eye = {
@@ -159,7 +164,7 @@ function Man2({
   // (1 = normal); returnDelay: seconds of no input before the view glides back to the front;
   // heroOnly: share of the screen height you can scroll before it glides back and input stops.
   const spin = {
-    enabled: SPIN_ON,
+    enabled: SPIN_ON && !IS_PHONE, // never on phones / touch screens
     speed: 0.008,
     friction: 0.06,
     pitchMax: 32,
@@ -503,6 +508,8 @@ function Man2({
           // translateX 沿局部 +X（屏幕右）；取负 → 相机左移
           const dist = camera.position.distanceTo(focusRef.current)
           camera.translateX(-dist * cam.mobileTimelineShift * tlWeight)
+          // camera down → bubble higher on screen, clear of the text card below it
+          if (window.innerWidth <= 640) camera.translateY(-dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * cam.mobileTimelineLift * tlWeight)
         }
       }
       if (camera.fov !== glbCam.fov) {

@@ -6,7 +6,8 @@ import { useEffect } from 'react'
 //
 // The résumé stop positions mirror Scene.tsx: a stop is "reached" when its entry's top sits at
 // NODE_LINE (30 %) of the viewport height.
-const NODE_LINE = 0.3
+// on phones the text sits lower (40 %) so the thought bubble above it stays visible
+const NODE_LINE = typeof window !== 'undefined' && window.innerWidth <= 640 ? 0.4 : 0.3
 const DURATION = 750 // ms per glide
 const QUIET_GAP = 140 // ms without wheel events that marks the end of a gesture
 
