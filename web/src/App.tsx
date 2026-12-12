@@ -38,12 +38,6 @@ const COPY = {
   },
 }
 
-// About design preview: ?about=a (glass card), b (left column), c (bottom fade). No param = current.
-const ABOUT_STYLE = (() => {
-  const v = new URLSearchParams(window.location.search).get('about')
-  return v && ['a', 'b', 'c'].includes(v) ? v : ''
-})()
-
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
@@ -62,7 +56,7 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
   const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
   const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
   return (
-    <section className={`hero${ABOUT_STYLE ? ` hero--${ABOUT_STYLE}` : ''}`}>
+    <section className="hero hero--b">
       <motion.div
         className="about"
         lang={lang}
