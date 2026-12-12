@@ -3,7 +3,6 @@ import { useThree, useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
@@ -12,11 +11,7 @@ import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 // Drag-to-turn on the first page: on unless the address has ?spin=0
 const SPIN_ON = (() => { try { return new URLSearchParams(window.location.search).get('spin') !== '0' } catch { return true } })()
 const THOUGHTS = new URLSearchParams(window.location.search).get('style') !== 'stickers'
-// 3D thought clouds (puffy, lit, visible from the side). me.glb carries logo-only bubble textures; the cloud
-// round each logo is built below. Switch back to the flat drawn clouds: set CLOUDS_3D to false (it then loads
-// me-flat.glb, whose textures include the drawn cloud) or open the site with ?bubbles=flat.
-const CLOUDS_3D = new URLSearchParams(window.location.search).get('bubbles') !== 'flat'
-const MODEL_URL = `${import.meta.env.BASE_URL}models/${!THOUGHTS ? 'me-stickers.glb' : CLOUDS_3D ? 'me.glb' : 'me-flat.glb'}`
+const MODEL_URL = `${import.meta.env.BASE_URL}models/${THOUGHTS ? 'me.glb' : 'me-stickers.glb'}`
 useGLTF.preload(MODEL_URL)
 
 // 聚焦锚点（glb 内 focus-* 空对象），顺序对应履历节点；名单是唯一真源，见 data/focusPoints.ts
@@ -74,79 +69,6 @@ function GradientBackground() {
       />
     </mesh>
   )
-}
-
-// Puffy 3D cloud behind each thought-bubble logo: one flattened ellipsoid body, a ring of puffs and three
-// shrinking dots trailing towards the head (same shape as the drawn clouds). Built in each sticker's own
-// frame from its plane size, so it follows the bubble's position, size and floating motion.
-// cloud.depth: thickness as a share of the cloud's width; cloud.color: brightness of the white (0–1).
-const cloud = { depth: 0.42, color: 0.93, roughness: 0.85 }
-function addClouds(root: any, stickers: any[], head: any, cam: any) {
-  root.updateMatrixWorld(true)
-  const mat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(cloud.color, cloud.color, cloud.color),
-    roughness: cloud.roughness,
-    metalness: 0,
-  })
-  const headW = new THREE.Vector3()
-  head?.getWorldPosition(headW)
-  const camW = new THREE.Vector3()
-  cam?.getWorldPosition(camW)
-  for (const st of stickers) {
-    st.geometry.computeBoundingBox()
-    const bb = st.geometry.boundingBox
-    const size = bb.getSize(new THREE.Vector3())
-    const ctr = bb.getCenter(new THREE.Vector3())
-    const dims = [size.x, size.y, size.z]
-    const n = dims.indexOf(Math.min(...dims)) // plane normal axis
-    const inPlane = [0, 1, 2].filter((i) => i !== n)
-    // which in-plane axis is horizontal on screen (closest to world X)
-    const axisW = (i: number) => new THREE.Vector3(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0).transformDirection(st.matrixWorld)
-    const [h, v] = Math.abs(axisW(inPlane[0]).x) >= Math.abs(axisW(inPlane[1]).x) ? inPlane : [inPlane[1], inPlane[0]]
-    const W = dims[h] // plane width ↔ 900 px texture
-    const px = W / 900
-    // the side that faces the camera, and the head direction inside the plane
-    const nW = axisW(n)
-    const stW = st.getWorldPosition(new THREE.Vector3())
-    const front = Math.sign(nW.dot(camW.clone().sub(stW))) || 1
-    const headL = st.worldToLocal(headW.clone()).sub(ctr)
-    const comp = [headL.x, headL.y, headL.z]
-    let dh = comp[h], dv = comp[v]
-    const len = Math.hypot(dh, dv) || 1
-    dh /= len
-    dv /= len
-    const depth = W * cloud.depth
-    const parts: THREE.BufferGeometry[] = []
-    const blob = (ch: number, cv: number, rh: number, rv: number, rd: number) => {
-      const g = new THREE.SphereGeometry(1, 28, 18)
-      const sc = [1, 1, 1]
-      sc[h] = rh
-      sc[v] = rv
-      sc[n] = rd
-      g.scale(sc[0], sc[1], sc[2])
-      const p = [ctr.x, ctr.y, ctr.z]
-      p[h] += ch
-      p[v] += cv
-      p[n] -= front * rd * 1.02 // whole cloud sits just behind the logo, which stays on the front face
-      g.translate(p[0], p[1], p[2])
-      parts.push(g)
-    }
-    const rx = 225 * px, ry = 185 * px
-    blob(0, 0, rx, ry, depth * 0.5)
-    for (let j = 0; j < 11; j++) {
-      const a = (2 * Math.PI * j) / 11 + 0.3
-      const r = (82 + 15 * Math.sin(j * 1.7)) * px
-      blob(rx * 0.9 * Math.cos(a), ry * 0.9 * Math.sin(a), r, r, Math.min(r, depth * 0.42))
-    }
-    ;[[327, 39], [387, 26], [429, 16]].forEach(([d, r]) => blob(dh * d * px, dv * d * px, r * px, r * px, r * px * 0.8))
-    const geo = mergeGeometries(parts.map((g) => g.toNonIndexed()))
-    parts.forEach((g) => g.dispose())
-    const mesh = new THREE.Mesh(geo, mat)
-    mesh.name = `${st.name}-cloud`
-    mesh.castShadow = false
-    mesh.receiveShadow = false
-    st.add(mesh)
-  }
 }
 
 // 所有光源（HDRI 环境 + 半球 + 主/补方向光）
@@ -260,9 +182,7 @@ function Man2({
     let startPoint: any = null
     let glbCam: any = null
     let focusNode: any = null
-    const stickers: any[] = []
     clone.traverse((o: any) => {
-      if (THOUGHTS && o.isMesh && /^sticker/i.test(o.name)) stickers.push(o)
       if (o.isMesh) {
         o.castShadow = true
         o.receiveShadow = true
@@ -312,7 +232,6 @@ function Man2({
     } else {
       eyes.forEach((e) => (e.sx = 0))
     }
-    if (THOUGHTS && CLOUDS_3D && stickers.length) addClouds(clone, stickers, startPoint, glbCam)
     const pts = POINTS.map((n) => pmap[n] || null)
     // 作品区锚点：优先 focus-works（旧 glb）；缺省（intro3d 统一命名不导）则复用末时间轴节点 focus-M。
     const works = focusNode || pts[pts.length - 1] || null
