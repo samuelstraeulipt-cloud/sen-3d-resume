@@ -86,6 +86,7 @@ export function useStepScroll() {
     let lastAbs = 0
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return // pinch-zoom
+      if (document.querySelector('.lb')) return // photo gallery open
       const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY
       const dir = Math.sign(d)
       if (!dir || !inStepZone(dir)) return
@@ -113,6 +114,7 @@ export function useStepScroll() {
     }
 
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.lb')) return // photo gallery open
       const t = e.target as HTMLElement | null
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
       const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !(e.key === ' ' && e.shiftKey)
@@ -124,9 +126,11 @@ export function useStepScroll() {
     }
 
     const onTouchStart = (e: TouchEvent) => {
-      touchY = e.touches[0]?.clientY ?? null
+      // two fingers = pinch-zoom on the avatar, an open gallery = its own swiping: no page step
+      touchY = e.touches.length > 1 || document.querySelector('.lb') ? null : (e.touches[0]?.clientY ?? null)
     }
     const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 1) touchY = null
       if (touchY === null) return
       const dy = touchY - (e.touches[0]?.clientY ?? touchY)
       if (inStepZone(Math.sign(dy) || 1)) e.preventDefault()

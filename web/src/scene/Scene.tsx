@@ -151,16 +151,23 @@ function Man2({
     crossRadius: 0.25,
   }
 
-  // Drag to turn the avatar on the first page. Switch off: set enabled to false (or open the site with ?spin=0).
-  // speed: radians per dragged pixel; friction: share of spin speed left after 1 s; returnDelay: seconds
-  // after letting go before the avatar turns back to face the camera; heroOnly: share of the screen height
-  // you can scroll before dragging stops working and the avatar turns back.
+  // Look around the avatar on the first page (camera orbits round the face). Switch off: set enabled to
+  // false, or open the site with ?spin=0.
+  // Drag = turn left/right and up/down; trackpad pinch, ctrl + wheel, touch pinch or double-click = zoom.
+  // speed: radians per dragged pixel; friction: share of spin speed left after 1 s; pitchMax / yawMax:
+  // how far you can look from above/below and to the side (degrees); zoomMin/zoomMax: closest / furthest
+  // (1 = normal); returnDelay: seconds of no input before the view glides back to the front;
+  // heroOnly: share of the screen height you can scroll before it glides back and input stops.
   const spin = {
     enabled: SPIN_ON,
-    speed: 0.012,
-    friction: 0.05,
-    returnDelay: 1.4,
-    returnEase: 0.03,
+    speed: 0.008,
+    friction: 0.06,
+    pitchMax: 32,
+    yawMax: 75,
+    zoomMin: 0.42,
+    zoomMax: 1.3,
+    returnDelay: 2.5,
+    returnEase: 0.04,
     heroOnly: 0.15,
   }
 
@@ -168,7 +175,7 @@ function Man2({
   const { scene, animations } = useGLTF(MODEL_URL)
 
   // 克隆模型；收集眼睛对象、聚焦锚点对象、glb 自带相机、各锚点景深开关
-  const { model, body, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
+  const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
     const clone = scene.clone(true)
     const eyes: any[] = []
     const pmap: Record<string, any> = {}
@@ -225,19 +232,6 @@ function Man2({
     } else {
       eyes.forEach((e) => (e.sx = 0))
     }
-    // The body mesh ('face') is animated (faceAction) and carries the thought bubbles and focus anchors as
-    // children. For drag-to-turn, draw the body through a child copy ('body-spin') and leave 'face' itself as
-    // an empty, still-animated parent, so turning the copy leaves the bubbles where they are.
-    const face: any = clone.getObjectByName('face')
-    let body: any = null
-    if (face?.isMesh && SPIN_ON) {
-      body = new THREE.Mesh(face.geometry, face.material)
-      body.name = 'body-spin'
-      body.castShadow = true
-      body.receiveShadow = true
-      face.add(body)
-      face.geometry = new THREE.BufferGeometry()
-    }
     const pts = POINTS.map((n) => pmap[n] || null)
     // 作品区锚点：优先 focus-works（旧 glb）；缺省（intro3d 统一命名不导）则复用末时间轴节点 focus-M。
     const works = focusNode || pts[pts.length - 1] || null
@@ -251,7 +245,6 @@ function Man2({
     const effRange = (o: any): number => ud(o).dofFocusRange ?? 0
     return {
       model: clone,
-      body,
       eyes,
       points: pts,
       startPoint: start,
@@ -341,6 +334,10 @@ function Man2({
   const camScl = useRef(new THREE.Vector3())
   const paraEuler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
   const paraQuat = useRef(new THREE.Quaternion())
+  const orbitQuat = useRef(new THREE.Quaternion())
+  const orbitEuler = useRef(new THREE.Euler())
+  // look-around state: yaw/pitch in radians, zoom factor, spin speeds, input flags
+  const sp = useRef({ yaw: 0, pitch: 0, zoom: 1, zoomT: 1, vy: 0, vp: 0, dragging: false, touch: false, lastX: 0, lastY: 0, lastT: 0, idle: 0, pinch: 0 })
 
   useFrame((_, dt) => {
     const a = 1 - Math.pow(cam.damping, dt)
@@ -484,10 +481,15 @@ function Man2({
       paraEuler.current.set(-smouse.current.y * ax, -smouse.current.x * ax, 0)
       paraQuat.current.setFromEuler(paraEuler.current)
       // 绕焦点旋转相机位置 + 同步旋转朝向 → 焦点不动，仅四周产生视差
+      // Look-around orbit from dragging / zooming on the first page (see `spin`)
+      orbitEuler.current.set(sp.current.pitch, sp.current.yaw, 0, 'YXZ')
+      orbitQuat.current.setFromEuler(orbitEuler.current)
+      paraQuat.current.premultiply(orbitQuat.current)
       tmpVec.current
         .copy(camPos.current)
         .sub(focusRef.current)
         .applyQuaternion(paraQuat.current)
+        .multiplyScalar(sp.current.zoom)
       // 移动端沿「焦点→相机」方向整体拉远：焦点屏幕位置不变，主体更小、留白更多
       if (isMobile.current) tmpVec.current.multiplyScalar(cam.mobilePullback)
       tmpVec.current.add(focusRef.current)
@@ -551,69 +553,117 @@ function Man2({
     }
   })
 
-  // Drag-to-turn state (see `spin` above)
-  const sp = useRef({ angle: 0, vel: 0, dragging: false, lastX: 0, lastT: 0, idle: 0, base: 0 })
+  // Look-around input (see `spin` above)
   useEffect(() => {
-    if (!spin.enabled || !body) return
-    sp.current.base = body.rotation.y
+    if (!spin.enabled) return
+    const st = sp.current
     const inHero = () => window.scrollY < window.innerHeight * spin.heroOnly
-    const blocked = (t: any) => !!t?.closest?.('a, button, input, textarea, .about-intro, .wk-detail, .wk-detail-backdrop')
+    const blocked = (t: any) => !!t?.closest?.('a, button, input, textarea, .about-intro, .wk-detail, .wk-detail-backdrop, .lb')
+    const clampZoom = (z: number) => THREE.MathUtils.clamp(z, spin.zoomMin, spin.zoomMax)
     const down = (e: PointerEvent) => {
       if (!inHero() || blocked(e.target) || e.button !== 0) return
-      Object.assign(sp.current, { dragging: true, lastX: e.clientX, lastT: performance.now(), vel: 0 })
+      Object.assign(st, { dragging: true, touch: e.pointerType === 'touch', lastX: e.clientX, lastY: e.clientY, lastT: performance.now(), vy: 0, vp: 0, idle: 0 })
       document.documentElement.style.cursor = 'grabbing'
       e.preventDefault()
     }
     const move = (e: PointerEvent) => {
-      const st = sp.current
       if (!st.dragging) {
-        document.documentElement.style.cursor = inHero() && !blocked(e.target) ? 'grab' : ''
+        if (e.pointerType === 'mouse') document.documentElement.style.cursor = inHero() && !blocked(e.target) ? 'grab' : ''
         return
       }
       const now = performance.now()
-      const dx = e.clientX - st.lastX
       const dt = Math.max(1, now - st.lastT) / 1000
-      st.angle += dx * spin.speed
-      st.vel = st.vel * 0.5 + ((dx * spin.speed) / dt) * 0.5
-      st.lastX = e.clientX
-      st.lastT = now
-      st.idle = 0
+      const dYaw = -(e.clientX - st.lastX) * spin.speed
+      // on touch, vertical swipes keep stepping the page, so only turn sideways
+      const dPitch = st.touch ? 0 : (e.clientY - st.lastY) * spin.speed
+      st.yaw += dYaw
+      st.pitch += dPitch
+      st.vy = st.vy * 0.5 + (dYaw / dt) * 0.5
+      st.vp = st.vp * 0.5 + (dPitch / dt) * 0.5
+      Object.assign(st, { lastX: e.clientX, lastY: e.clientY, lastT: now, idle: 0 })
     }
     const up = () => {
-      if (!sp.current.dragging) return
-      sp.current.dragging = false
-      if (performance.now() - sp.current.lastT > 80) sp.current.vel = 0
+      if (!st.dragging) return
+      st.dragging = false
+      if (performance.now() - st.lastT > 80) st.vy = st.vp = 0
       document.documentElement.style.cursor = inHero() ? 'grab' : ''
     }
+    // trackpad pinch arrives as ctrl + wheel; plain wheel keeps scrolling the page
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey || !inHero()) return
+      e.preventDefault()
+      st.zoomT = clampZoom(st.zoomT * Math.exp(e.deltaY * 0.01))
+      st.idle = 0
+    }
+    const dbl = (e: MouseEvent) => {
+      if (!inHero() || blocked(e.target)) return
+      st.zoomT = st.zoomT > 0.75 ? 0.55 : 1
+      st.idle = 0
+    }
+    const tdist = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY)
+    const tstart = (e: TouchEvent) => {
+      if (e.touches.length === 2 && inHero()) { st.pinch = tdist(e); st.dragging = false }
+    }
+    const tmove = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !st.pinch || !inHero()) return
+      e.preventDefault()
+      const d = tdist(e)
+      st.zoomT = clampZoom(st.zoomT * (st.pinch / d))
+      st.pinch = d
+      st.idle = 0
+    }
+    const tend = (e: TouchEvent) => { if (e.touches.length < 2) st.pinch = 0 }
     window.addEventListener('pointerdown', down)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
+    window.addEventListener('wheel', wheel, { passive: false })
+    window.addEventListener('dblclick', dbl)
+    window.addEventListener('touchstart', tstart, { passive: true })
+    window.addEventListener('touchmove', tmove, { passive: false })
+    window.addEventListener('touchend', tend)
     return () => {
       window.removeEventListener('pointerdown', down)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
+      window.removeEventListener('wheel', wheel)
+      window.removeEventListener('dblclick', dbl)
+      window.removeEventListener('touchstart', tstart)
+      window.removeEventListener('touchmove', tmove)
+      window.removeEventListener('touchend', tend)
       document.documentElement.style.cursor = ''
     }
-  }, [body])
+  }, [])
   useFrame((_, dt) => {
-    if (!spin.enabled || !body) return
+    if (!spin.enabled) return
     const st = sp.current
+    dt = Math.min(dt, 0.1)
     const leftHero = window.scrollY >= window.innerHeight * spin.heroOnly
-    if (leftHero) st.dragging = false
+    if (leftHero) { st.dragging = false; st.pinch = 0 }
+    const pMax = THREE.MathUtils.degToRad(spin.pitchMax)
+    const yMax = THREE.MathUtils.degToRad(spin.yawMax)
     if (!st.dragging) {
-      st.angle += st.vel * dt
-      st.vel *= Math.pow(spin.friction, dt)
+      st.yaw += st.vy * dt
+      st.pitch += st.vp * dt
+      const f = Math.pow(spin.friction, dt)
+      st.vy *= f
+      st.vp *= f
       st.idle += dt
-      if (leftHero || (st.idle > spin.returnDelay && Math.abs(st.vel) < 0.6)) {
-        const front = Math.round(st.angle / (Math.PI * 2)) * Math.PI * 2
-        const k = 1 - Math.pow(leftHero ? 0.0005 : spin.returnEase, dt)
-        st.angle += (front - st.angle) * k
-        st.vel *= 1 - k
-      }
     }
-    body.rotation.y = st.base + st.angle
+    // soft limits: you can pull a bit past the edge, it springs back
+    const soft = (v: number, m: number) => (Math.abs(v) > m ? v - (v - Math.sign(v) * m) * (1 - Math.pow(0.001, dt)) : v)
+    st.yaw = soft(st.yaw, yMax)
+    st.pitch = soft(st.pitch, pMax)
+    if (leftHero || (!st.dragging && !st.pinch && st.idle > spin.returnDelay)) {
+      const k = 1 - Math.pow(leftHero ? 0.0005 : spin.returnEase, dt)
+      st.yaw -= st.yaw * k
+      st.pitch -= st.pitch * k
+      st.zoomT += (1 - st.zoomT) * k
+      st.vy *= 1 - k
+      st.vp *= 1 - k
+    }
+    st.zoom += (st.zoomT - st.zoom) * (1 - Math.pow(0.002, dt))
   })
 
   return (

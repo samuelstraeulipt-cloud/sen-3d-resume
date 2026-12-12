@@ -250,6 +250,11 @@ canvas {
   bottom: calc(var(--m) + 16px);
   left: calc(var(--m) + 20px);
 }
+.hm-br {
+  bottom: calc(var(--m) + 16px);
+  right: calc(var(--m) + 20px);
+  text-align: right;
+}
 .hm-right {
   top: 50%;
   right: calc(var(--m) + 7px);
@@ -1712,3 +1717,21 @@ canvas {
 .works[data-accent] .wk-progress-fill { background: var(--acc); box-shadow: 0 0 10px rgba(var(--acc-rgb), 0.7); }
 .works[data-accent] .wk-contact-link:hover .wk-contact-arrow { color: var(--acc); }
 .works[data-accent] .wk-contact-arrow { color: var(--acc); }
+
+/* Photo strip + gallery on the sports stop */
+.tl-photos { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.tl-photo-strip { display: flex; gap: 8px; }
+.tl-photo-thumb { width: 64px; height: 64px; padding: 0; border: 1px solid rgba(244, 241, 234, 0.25); border-radius: 8px; overflow: hidden; background: #1d2124; cursor: zoom-in; transition: transform 0.2s, border-color 0.2s; }
+.tl-photo-thumb:hover { transform: translateY(-2px); border-color: rgba(244, 241, 234, 0.7); }
+.tl-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tl-photo-btn { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(244, 241, 234, 0.35); background: rgba(13, 17, 25, 0.4); color: #f4f1ea; font: inherit; font-size: 13px; letter-spacing: 0.04em; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.tl-photo-btn:hover { border-color: #9fbfa0; background: rgba(159, 191, 160, 0.12); }
+.lb { position: fixed; inset: 0; z-index: 1000; background: rgba(10, 12, 16, 0.92); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+.lb-img { max-width: min(92vw, 1400px); max-height: 86vh; object-fit: contain; border-radius: 6px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); cursor: default; }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(244, 241, 234, 0.3); background: rgba(13, 17, 25, 0.5); color: #f4f1ea; font-size: 30px; line-height: 1; cursor: pointer; }
+.lb-nav:hover { border-color: #f4f1ea; }
+.lb-prev { left: clamp(10px, 3vw, 40px); }
+.lb-next { right: clamp(10px, 3vw, 40px); }
+.lb-close { position: absolute; top: 20px; right: 24px; width: 44px; height: 44px; border-radius: 50%; border: none; background: transparent; color: #f4f1ea; font-size: 22px; cursor: pointer; }
+.lb-count { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: rgba(244, 241, 234, 0.6); font-size: 12px; letter-spacing: 0.2em; }
+@media (max-width: 640px) { .lb-nav { display: none; } .tl-photo-thumb { width: 52px; height: 52px; } }

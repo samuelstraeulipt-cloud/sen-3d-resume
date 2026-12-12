@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { SOCIAL_ICONS } from './SocialIcons'
 import { FOCUS_POINTS } from '../data/focusPoints'
 
@@ -19,6 +20,8 @@ interface ResumeEntry {
   logo?: { src: string; alt: string }
   points?: string[]
   groups?: ResumeGroup[]
+  /** photos for a click-to-open gallery: [full size, thumbnail] paths under public/ */
+  photos?: { label: string; items: [string, string][] }
 }
 const ENTRIES: ResumeEntry[] = [
   {
@@ -41,6 +44,23 @@ const ENTRIES: ResumeEntry[] = [
       'Planned and optimised Google Ads campaigns with click-through rates from 5% to over 10%',
       'Grew organic traffic through on-page SEO; built and maintained the corporate website',
     ],
+  },
+  {
+    period: '2021 – 2025',
+    place: 'Competitive Functional Fitness · International',
+    role: 'Athlete at CrossFit-licensed competitions across Europe',
+    points: [
+      'Competed at events such as the Swiss Throwdown, the French Throwdown and Tough’n’Rough',
+      'Swiss Throwdown #1 — the result I’m proudest of',
+      'Four years of structured training alongside work and studies — the discipline still shapes how I work',
+    ],
+    photos: {
+      label: 'See the photos',
+      items: Array.from({ length: 9 }, (_, i) => {
+        const n = String(i + 1).padStart(2, '0')
+        return [`${import.meta.env.BASE_URL}sports/${n}.jpg`, `${import.meta.env.BASE_URL}sports/${n}-t.jpg`] as [string, string]
+      }),
+    },
   },
   {
     period: '2025 – 2027',
@@ -146,6 +166,83 @@ function Group({ group }: { group: ResumeGroup }) {
   )
 }
 
+// "See the photos" button + full-screen gallery (click a thumbnail, arrows / swipe to browse, Esc to close)
+function PhotoButton({ photos }: { photos: NonNullable<ResumeEntry['photos']> }) {
+  const [open, setOpen] = useState<number | null>(null)
+  const n = photos.items.length
+  useEffect(() => {
+    if (open === null) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(null)
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') setOpen((i) => ((i ?? 0) + 1) % n)
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') setOpen((i) => ((i ?? 0) - 1 + n) % n)
+      else return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    const block = (e: WheelEvent) => e.preventDefault()
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('wheel', block, { passive: false })
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('wheel', block)
+    }
+  }, [open, n])
+  let sx: number | null = null
+  return (
+    <>
+      <motion.div className="tl-photos" variants={itemV}>
+        <div className="tl-photo-strip">
+          {photos.items.slice(0, 4).map(([, t], i) => (
+            <button key={i} className="tl-photo-thumb" onClick={() => setOpen(i)} aria-label={`Open photo ${i + 1}`}>
+              <img src={t} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+        <button className="tl-photo-btn" onClick={() => setOpen(0)}>
+          {photos.label} <span aria-hidden="true">({n}) →</span>
+        </button>
+      </motion.div>
+      <AnimatePresence>
+        {open !== null && (
+          <motion.div
+            className="lb"
+            role="dialog"
+            aria-modal="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setOpen(null)}
+            onTouchStart={(e) => (sx = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (sx === null) return
+              const dx = e.changedTouches[0].clientX - sx
+              sx = null
+              if (Math.abs(dx) > 40) setOpen((i) => ((i ?? 0) + (dx < 0 ? 1 : -1) + n) % n)
+            }}
+          >
+            <motion.img
+              key={open}
+              className="lb-img"
+              src={photos.items[open][0]}
+              alt={`Competition photo ${open + 1} of ${n}`}
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25 }}
+              onClick={(e) => e.stopPropagation()}
+            />
+            <button className="lb-nav lb-prev" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + n) % n) }}>‹</button>
+            <button className="lb-nav lb-next" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % n) }}>›</button>
+            <button className="lb-close" aria-label="Close" onClick={() => setOpen(null)}>✕</button>
+            <div className="lb-count">{open + 1} / {n}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
 function Entry({ entry, index }: { entry: ResumeEntry; index: number }) {
   return (
     <motion.div
@@ -186,6 +283,7 @@ function Entry({ entry, index }: { entry: ResumeEntry; index: number }) {
           </motion.ul>
         )}
         {entry.groups && entry.groups.map((g, i) => <Group key={i} group={g} />)}
+        {entry.photos && <PhotoButton photos={entry.photos} />}
       </div>
     </motion.div>
   )

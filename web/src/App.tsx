@@ -178,6 +178,9 @@ export default function App() {
         </div>
         <div className="hero-meta hm-tr">Portfolio — 2026</div>
         <div className="hero-meta hm-bl">Build · Automate · Grow</div>
+        {new URLSearchParams(window.location.search).get('spin') !== '0' && (
+          <div className="hero-meta hm-br">Drag to look around · Pinch to zoom</div>
+        )}
         <div className="hero-meta hm-right">Based in Zürich</div>
       </motion.div>
 
