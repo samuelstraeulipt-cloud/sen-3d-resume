@@ -2,8 +2,7 @@ import { useEffect } from 'react'
 
 // Step scrolling through the hero and résumé: one wheel flick / swipe / arrow key moves exactly one
 // stop (hero → each career stop) and the page glides there, so a fast laptop trackpad can't fly
-// past everything. The Works gallery steps one project card at a time; after the last card,
-// normal scrolling takes over again for the footer.
+// past the animation. Once the Works gallery starts, normal (fully responsive) scrolling takes over.
 //
 // The résumé stop positions mirror Scene.tsx: a stop is "reached" when its entry's top sits at
 // NODE_LINE (30 %) of the viewport height.
@@ -14,25 +13,14 @@ const QUIET_GAP = 140 // ms without wheel events that marks the end of a gesture
 function stops(): { points: number[]; end: number } {
   const y = window.scrollY
   const ih = window.innerHeight
-  const iw = window.innerWidth
   const entries = Array.from(document.querySelectorAll<HTMLElement>('.tl-entry'))
   const points = [0, ...entries.map((el) => Math.max(0, el.getBoundingClientRect().top + y - ih * NODE_LINE))]
   const gallery = document.querySelector<HTMLElement>('.wk-gallery')
   if (!gallery) return { points, end: Number.POSITIVE_INFINITY }
-  // The gallery is pinned and turns vertical scroll 1:1 into sideways movement, so each project
-  // card has its own stop: the scroll position where that card sits in the middle of the screen.
-  const top = gallery.getBoundingClientRect().top + y
-  const range = Math.max(0, gallery.offsetHeight - ih)
-  points.push(top)
-  const track = gallery.querySelector<HTMLElement>('.wk-track')
-  const cards = Array.from(gallery.querySelectorAll<HTMLElement>('.wk-card'))
-  for (const c of cards) {
-    const centre = c.offsetLeft + (track ? track.offsetLeft : 0) + c.offsetWidth / 2 - iw / 2
-    points.push(top + Math.min(range, Math.max(0, centre)))
-  }
-  const end = top + range
+  // Last stop: the start of the Works gallery. From there on, scrolling is free and immediate.
+  const end = Math.round(gallery.getBoundingClientRect().top + y)
   points.push(end)
-  return { points: Array.from(new Set(points.map(Math.round))).sort((a, b) => a - b), end }
+  return { points, end }
 }
 
 export function useStepScroll() {
