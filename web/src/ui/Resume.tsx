@@ -47,7 +47,7 @@ const ENTRIES: ResumeEntry[] = [
   },
   {
     period: '2021 – 2025',
-    place: 'Competitive Functional Fitness · International',
+    place: 'Competitive Functional Fitness',
     role: 'Athlete at CrossFit-licensed competitions across Europe',
     points: [
       'Competed at events such as the Swiss Throwdown, the French Throwdown and Tough’n’Rough',
@@ -55,7 +55,7 @@ const ENTRIES: ResumeEntry[] = [
     ],
     photos: {
       label: 'See the photos',
-      items: Array.from({ length: 9 }, (_, i) => {
+      items: Array.from({ length: 10 }, (_, i) => {
         const n = String(i + 1).padStart(2, '0')
         return [`${import.meta.env.BASE_URL}sports/${n}.jpg`, `${import.meta.env.BASE_URL}sports/${n}-t.jpg`] as [string, string]
       }),
