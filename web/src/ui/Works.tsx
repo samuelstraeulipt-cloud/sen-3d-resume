@@ -267,12 +267,6 @@ function WorkDetail({
   )
 }
 
-// Back-to-start button design preview: ?top=a (pill), b (round), c (split line). Default a.
-const TOP_STYLE = (() => {
-  const v = new URLSearchParams(window.location.search).get('top')
-  return v && ['a', 'b', 'c'].includes(v) ? v : 'a'
-})()
-
 export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef: Ref<HTMLElement> }) {
   const data = WORKS[lang]
   const sections = data.sections
@@ -347,7 +341,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
         </div>
       </div>
 
-      <footer className={`site-footer site-footer--${TOP_STYLE}`}>
+      <footer className="site-footer site-footer--a">
         <button
           className="sf-top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

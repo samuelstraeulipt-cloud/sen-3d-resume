@@ -1690,7 +1690,7 @@ canvas {
   border: 0;
   cursor: pointer;
 }
-/* A — pill button */
+/* pill button (chosen design A) */
 .site-footer--a .sf-top {
   display: inline-flex;
   align-items: center;
@@ -1706,49 +1706,3 @@ canvas {
 .site-footer--a .sf-top:hover { background: #f4f1ea; color: #14171c; border-color: #f4f1ea; }
 .site-footer--a .sf-top-icon { transition: transform 0.25s; }
 .site-footer--a .sf-top:hover .sf-top-icon { transform: translateY(-2px); }
-
-/* B — big round arrow with a small label under it */
-.site-footer--b .sf-top {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 26px;
-}
-.site-footer--b .sf-top-icon {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 1px solid rgba(244, 241, 234, 0.4);
-  font-size: 24px;
-  transition: background 0.25s, color 0.25s, transform 0.25s;
-}
-.site-footer--b .sf-top:hover .sf-top-icon { background: #f4f1ea; color: #14171c; transform: translateY(-4px); }
-.site-footer--b .sf-top-label { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
-
-/* C — split line: copyright left, link right, on a hairline */
-.site-footer--c {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: space-between;
-  align-items: center;
-  max-width: min(1100px, 88vw);
-  margin: 0 auto;
-  padding-top: 26px;
-  border-top: 1px solid rgba(244, 241, 234, 0.18);
-}
-.site-footer--c .sf-top {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  padding-bottom: 3px;
-  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
-  transition: background-size 0.3s;
-}
-.site-footer--c .sf-top:hover { background-size: 100% 1px; }
-.site-footer--c .sf-top-icon { order: 2; }
-.site-footer--c .sf-credit { margin: 0; }
