@@ -51,7 +51,6 @@ const ENTRIES: ResumeEntry[] = [
     role: 'Athlete at CrossFit-licensed competitions across Europe',
     points: [
       'Competed at events such as the Swiss Throwdown, the French Throwdown and Tough’n’Rough',
-      'Swiss Throwdown #1 — the result I’m proudest of',
       'Four years of structured training alongside work and studies — the discipline still shapes how I work',
     ],
     photos: {
