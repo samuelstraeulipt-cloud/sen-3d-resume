@@ -8,6 +8,8 @@ import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
 // Default: thought bubbles floating round the head (me.glb). ?style=stickers loads the older
 // version with the stickers on the face (me-stickers.glb).
+// Drag-to-turn on the first page: on unless the address has ?spin=0
+const SPIN_ON = (() => { try { return new URLSearchParams(window.location.search).get('spin') !== '0' } catch { return true } })()
 const THOUGHTS = new URLSearchParams(window.location.search).get('style') !== 'stickers'
 const MODEL_URL = `${import.meta.env.BASE_URL}models/${THOUGHTS ? 'me.glb' : 'me-stickers.glb'}`
 useGLTF.preload(MODEL_URL)
@@ -149,11 +151,24 @@ function Man2({
     crossRadius: 0.25,
   }
 
+  // Drag to turn the avatar on the first page. Switch off: set enabled to false (or open the site with ?spin=0).
+  // speed: radians per dragged pixel; friction: share of spin speed left after 1 s; returnDelay: seconds
+  // after letting go before the avatar turns back to face the camera; heroOnly: share of the screen height
+  // you can scroll before dragging stops working and the avatar turns back.
+  const spin = {
+    enabled: SPIN_ON,
+    speed: 0.012,
+    friction: 0.05,
+    returnDelay: 1.4,
+    returnEase: 0.03,
+    heroOnly: 0.15,
+  }
+
   const get = useThree((s) => s.get)
   const { scene, animations } = useGLTF(MODEL_URL)
 
   // 克隆模型；收集眼睛对象、聚焦锚点对象、glb 自带相机、各锚点景深开关
-  const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
+  const { model, body, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
     const clone = scene.clone(true)
     const eyes: any[] = []
     const pmap: Record<string, any> = {}
@@ -210,6 +225,19 @@ function Man2({
     } else {
       eyes.forEach((e) => (e.sx = 0))
     }
+    // The body mesh ('face') is animated (faceAction) and carries the thought bubbles and focus anchors as
+    // children. For drag-to-turn, draw the body through a child copy ('body-spin') and leave 'face' itself as
+    // an empty, still-animated parent, so turning the copy leaves the bubbles where they are.
+    const face: any = clone.getObjectByName('face')
+    let body: any = null
+    if (face?.isMesh && SPIN_ON) {
+      body = new THREE.Mesh(face.geometry, face.material)
+      body.name = 'body-spin'
+      body.castShadow = true
+      body.receiveShadow = true
+      face.add(body)
+      face.geometry = new THREE.BufferGeometry()
+    }
     const pts = POINTS.map((n) => pmap[n] || null)
     // 作品区锚点：优先 focus-works（旧 glb）；缺省（intro3d 统一命名不导）则复用末时间轴节点 focus-M。
     const works = focusNode || pts[pts.length - 1] || null
@@ -223,6 +251,7 @@ function Man2({
     const effRange = (o: any): number => ud(o).dofFocusRange ?? 0
     return {
       model: clone,
+      body,
       eyes,
       points: pts,
       startPoint: start,
@@ -520,6 +549,71 @@ function Man2({
       desiredQuat.current.copy(tmpQuat.current).multiply(e.base)
       e.obj.quaternion.slerp(desiredQuat.current, eye.smooth)
     }
+  })
+
+  // Drag-to-turn state (see `spin` above)
+  const sp = useRef({ angle: 0, vel: 0, dragging: false, lastX: 0, lastT: 0, idle: 0, base: 0 })
+  useEffect(() => {
+    if (!spin.enabled || !body) return
+    sp.current.base = body.rotation.y
+    const inHero = () => window.scrollY < window.innerHeight * spin.heroOnly
+    const blocked = (t: any) => !!t?.closest?.('a, button, input, textarea, .about-intro, .wk-detail, .wk-detail-backdrop')
+    const down = (e: PointerEvent) => {
+      if (!inHero() || blocked(e.target) || e.button !== 0) return
+      Object.assign(sp.current, { dragging: true, lastX: e.clientX, lastT: performance.now(), vel: 0 })
+      document.documentElement.style.cursor = 'grabbing'
+      e.preventDefault()
+    }
+    const move = (e: PointerEvent) => {
+      const st = sp.current
+      if (!st.dragging) {
+        document.documentElement.style.cursor = inHero() && !blocked(e.target) ? 'grab' : ''
+        return
+      }
+      const now = performance.now()
+      const dx = e.clientX - st.lastX
+      const dt = Math.max(1, now - st.lastT) / 1000
+      st.angle += dx * spin.speed
+      st.vel = st.vel * 0.5 + ((dx * spin.speed) / dt) * 0.5
+      st.lastX = e.clientX
+      st.lastT = now
+      st.idle = 0
+    }
+    const up = () => {
+      if (!sp.current.dragging) return
+      sp.current.dragging = false
+      if (performance.now() - sp.current.lastT > 80) sp.current.vel = 0
+      document.documentElement.style.cursor = inHero() ? 'grab' : ''
+    }
+    window.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    return () => {
+      window.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      document.documentElement.style.cursor = ''
+    }
+  }, [body])
+  useFrame((_, dt) => {
+    if (!spin.enabled || !body) return
+    const st = sp.current
+    const leftHero = window.scrollY >= window.innerHeight * spin.heroOnly
+    if (leftHero) st.dragging = false
+    if (!st.dragging) {
+      st.angle += st.vel * dt
+      st.vel *= Math.pow(spin.friction, dt)
+      st.idle += dt
+      if (leftHero || (st.idle > spin.returnDelay && Math.abs(st.vel) < 0.6)) {
+        const front = Math.round(st.angle / (Math.PI * 2)) * Math.PI * 2
+        const k = 1 - Math.pow(leftHero ? 0.0005 : spin.returnEase, dt)
+        st.angle += (front - st.angle) * k
+        st.vel *= 1 - k
+      }
+    }
+    body.rotation.y = st.base + st.angle
   })
 
   return (

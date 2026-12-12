@@ -69,7 +69,7 @@ const ENTRIES: ResumeEntry[] = [
     points: [
       'Built BLG TeamHub — the staff app 32 employees use every day for absences, shift cover and front-desk scheduling',
       'Live schedule sync from the SportsNow API, payroll hours and calendar subscriptions',
-      'An AI skill syncs ClassPass bookings into SportsNow weekly; next up: automated inventory ordering',
+      'An AI skill syncs ClassPass bookings into SportsNow daily; next up: automated inventory ordering',
     ],
   },
 ]

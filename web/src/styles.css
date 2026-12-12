@@ -1663,15 +1663,6 @@ canvas {
   background: linear-gradient(to right, rgba(16, 19, 25, 0.82) 0%, rgba(16, 19, 25, 0.55) 45%, rgba(16, 19, 25, 0) 100%);
 }
 .hero--b .about { position: relative; z-index: 1; text-align: left; padding: 0; max-width: min(440px, 29vw); margin-top: 12vh; }
-.hero--b .about-intro::before {
-  content: 'ABOUT';
-  display: block;
-  margin-bottom: 14px;
-  font-family: 'Helvetica Neue', system-ui, sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.32em;
-  color: rgba(244, 241, 234, 0.6);
-}
 .hero--b .about-title { font-size: clamp(36px, 4.6vw, 66px); margin-bottom: 0.25em; }
 .hero--b .about-body { margin-left: 0; font-size: clamp(15px, 1.2vw, 19px); line-height: 1.6; max-width: none; }
 .hero--b .scroll-cue { position: absolute; bottom: 5vh; left: 50%; transform: translateX(-50%); }
