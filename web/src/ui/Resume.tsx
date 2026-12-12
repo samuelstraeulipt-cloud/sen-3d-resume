@@ -37,7 +37,7 @@ const ENTRIES: ResumeEntry[] = [
     place: 'MC Zürich AG · Zürich',
     role: 'Marketing & Web Development (part-time)',
     points: [
-      'Family-office property management firm — I owned its marketing strategy and digital presence',
+      'Part-time engagement at the family business — I owned its marketing strategy and digital presence',
       'Planned and optimised Google Ads campaigns with click-through rates from 5% to over 10%',
       'Grew organic traffic through on-page SEO; built and maintained the corporate website',
     ],

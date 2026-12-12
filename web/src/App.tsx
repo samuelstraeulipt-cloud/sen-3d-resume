@@ -27,13 +27,13 @@ const COPY = {
   en: {
     title: 'About Samuel',
     paragraphs: [
-      "I'm Samuel — a Zürich-based Banking & Finance student who builds things. I founded and ran my own coaching business, grew a property firm's traffic with Google Ads and SEO, and now ship AI automation that a whole team relies on every day. Finance, fintech and AI are where I'm heading next.",
+      "After almost a decade as a self-employed personal trainer, I decided to take a new path into finance. I study at ZHAW in Winterthur and at SKEMA Business School in Paris to build professional knowledge at the highest level in a field I'm passionate about.",
     ],
   },
   zh: {
     title: 'About Samuel',
     paragraphs: [
-      "I'm Samuel — a Zürich-based Banking & Finance student who builds things. I founded and ran my own coaching business, grew a property firm's traffic with Google Ads and SEO, and now ship AI automation that a whole team relies on every day. Finance, fintech and AI are where I'm heading next.",
+      "After almost a decade as a self-employed personal trainer, I decided to take a new path into finance. I study at ZHAW in Winterthur and at SKEMA Business School in Paris to build professional knowledge at the highest level in a field I'm passionate about.",
     ],
   },
 }

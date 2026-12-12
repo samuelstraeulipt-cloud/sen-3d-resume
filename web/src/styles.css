@@ -1706,3 +1706,21 @@ canvas {
 .site-footer--a .sf-top:hover { background: #f4f1ea; color: #14171c; border-color: #f4f1ea; }
 .site-footer--a .sf-top-icon { transition: transform 0.25s; }
 .site-footer--a .sf-top:hover .sf-top-icon { transform: translateY(-2px); }
+
+/* ---------- Works accent colour (preview variants: ?accent=a|b|c) ---------- */
+.works[data-accent='a'] { --acc: #e4ff3a; --acc-rgb: 228, 255, 58; }
+.works[data-accent='b'] { --acc: #66e38a; --acc-rgb: 102, 227, 138; }
+.works[data-accent='c'] { --acc: #b4f03c; --acc-rgb: 180, 240, 60; }
+.works[data-accent] .wk-card-no { color: var(--acc); }
+.works[data-accent] .wk-card-tagline { color: rgba(var(--acc-rgb), 0.92); }
+.works[data-accent] .wk-card-head::before {
+  content: ''; display: block; width: 44px; height: 3px; border-radius: 2px;
+  background: var(--acc); margin-bottom: 18px; box-shadow: 0 0 14px rgba(var(--acc-rgb), 0.55);
+}
+.works[data-accent] .wk-btn--primary { background: var(--acc); border-color: var(--acc); color: #0d1117; font-weight: 600; }
+.works[data-accent] .wk-btn--primary:hover { background: var(--acc); box-shadow: 0 0 0 4px rgba(var(--acc-rgb), 0.22); }
+.works[data-accent] .wk-btn:not(.wk-btn--primary):hover { border-color: var(--acc); color: var(--acc); }
+.works[data-accent] .wk-progress-fill { background: var(--acc); box-shadow: 0 0 10px rgba(var(--acc-rgb), 0.7); }
+.works[data-accent] .wk-contact-link:hover .wk-contact-arrow,
+.works[data-accent] .wk-contact-link:hover .wk-contact-value { color: var(--acc); }
+.works[data-accent] .wk-contact-arrow { color: var(--acc); }

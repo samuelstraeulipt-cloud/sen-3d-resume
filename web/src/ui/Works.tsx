@@ -6,6 +6,11 @@ import rehypeRaw from 'rehype-raw'
 import { WORKS, SECTION_COVERS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
 import { getWorkDoc } from '../data/workDocs'
 
+// Accent preview: ?accent=a|b|c (volt / BLG green / lime)
+const ACCENT: string | undefined = (() => {
+  try { return new URLSearchParams(window.location.search).get('accent') || undefined } catch { return undefined }
+})()
+
 const EASE = [0.22, 1, 0.36, 1]
 
 // 极简清单的一行：作品名靠左、数据(播放量/标签)靠右、发丝线分隔；整行可点开全屏详情
@@ -317,7 +322,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
   }, [active])
 
   return (
-    <section className="works" lang={lang} ref={innerRef}>
+    <section className="works" lang={lang} ref={innerRef} data-accent={ACCENT}>
       <div
         className="wk-gallery"
         ref={galleryRef}
