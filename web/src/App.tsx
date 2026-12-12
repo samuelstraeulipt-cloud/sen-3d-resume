@@ -38,14 +38,21 @@ const COPY = {
   },
 }
 
+// About design preview: ?about=a (glass card), b (left column), c (bottom fade). No param = current.
+const ABOUT_STYLE = (() => {
+  const v = new URLSearchParams(window.location.search).get('about')
+  return v && ['a', 'b', 'c'].includes(v) ? v : ''
+})()
+
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
   // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
-  const { scrollYProgress } = useScroll({
-    target: aboutRef,
-    offset: ['start 0.6', 'start start'],
-  })
+  // Fade/blur driven by page scroll (first ~45% of a screen), so the effect doesn't depend on where
+  // the About block sits in the layout.
+  const { scrollY } = useScroll()
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const scrollYProgress = useTransform(scrollY, [0, vh * 0.9], [0, 1])
   // 透明度在 about 顶部升到约 30vh 时归 0：起点 60%→进度 p 时顶部在 0.6×(1−p)，
   // 令 =0.3 解得 p=0.5，故 opacity 区间 [0, 0.5]
   const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
@@ -55,7 +62,7 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
   const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
   const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
   return (
-    <section className="hero">
+    <section className={`hero${ABOUT_STYLE ? ` hero--${ABOUT_STYLE}` : ''}`}>
       <motion.div
         className="about"
         lang={lang}
