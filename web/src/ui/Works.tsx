@@ -267,6 +267,12 @@ function WorkDetail({
   )
 }
 
+// Back-to-start button design preview: ?top=a (pill), b (round), c (split line). Default a.
+const TOP_STYLE = (() => {
+  const v = new URLSearchParams(window.location.search).get('top')
+  return v && ['a', 'b', 'c'].includes(v) ? v : 'a'
+})()
+
 export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef: Ref<HTMLElement> }) {
   const data = WORKS[lang]
   const sections = data.sections
@@ -341,7 +347,15 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
         </div>
       </div>
 
-      <footer className="site-footer">
+      <footer className={`site-footer site-footer--${TOP_STYLE}`}>
+        <button
+          className="sf-top"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to the start"
+        >
+          <span className="sf-top-icon" aria-hidden="true">↑</span>
+          <span className="sf-top-label">Back to the start</span>
+        </button>
         <p className="sf-credit">© 2026 Samuel Sträuli</p>
       </footer>
 
