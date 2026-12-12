@@ -85,7 +85,7 @@ function SectionCard({
         </div>
         {section.lead && <p className="wk-card-lead">{section.lead}</p>}
         <div className="wk-card-diagram">
-          <img src={section.diagram} alt={`How ${section.title} works`} loading="lazy" />
+          <img src={ACCENT ? section.diagram.replace(/\.png$/, `-${ACCENT}.png`) : section.diagram} alt={`How ${section.title} works`} loading="lazy" />
         </div>
         <div className="wk-card-actions">
           {section.actions?.map((a, i) => (
