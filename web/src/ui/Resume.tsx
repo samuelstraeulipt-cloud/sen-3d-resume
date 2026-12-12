@@ -47,7 +47,7 @@ const ENTRIES: ResumeEntry[] = [
   },
   {
     period: '2021 – 2025',
-    place: 'Competitive Functional Fitness',
+    place: 'Competitive CrossFit',
     role: 'Athlete at CrossFit-licensed competitions across Europe',
     points: [
       'Competed at events such as the Swiss Throwdown, the French Throwdown and Tough’n’Rough',
