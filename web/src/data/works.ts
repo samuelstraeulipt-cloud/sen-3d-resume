@@ -111,9 +111,9 @@ const SECTIONS: WorkSection[] = [
       },
       {
         id: 'reach-out',
-        no: '06',
+        no: '',
         title: 'Reach out to move the needle together!',
-        tagline: 'Open to internships and graduate roles in Zürich & Zug',
+        tagline: '',
         contact: [
           { label: 'Email', value: 'samuel.straeuli@gmail.com', href: 'mailto:samuel.straeuli@gmail.com' },
           { label: 'LinkedIn', value: 'Samuel Sträuli', href: 'https://www.linkedin.com/in/samuel-str%C3%A4uli-5351881aa/' },

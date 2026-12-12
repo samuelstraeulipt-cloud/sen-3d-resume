@@ -6,9 +6,9 @@ import rehypeRaw from 'rehype-raw'
 import { WORKS, SECTION_COVERS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
 import { getWorkDoc } from '../data/workDocs'
 
-// Accent preview: ?accent=a|b|c (volt / BLG green / lime)
+// Works accent: sage (c) by default; ?accent=a|b previews volt / BLG green
 const ACCENT: string | undefined = (() => {
-  try { return new URLSearchParams(window.location.search).get('accent') || undefined } catch { return undefined }
+  try { return new URLSearchParams(window.location.search).get('accent') || 'c' } catch { return 'c' }
 })()
 
 const EASE = [0.22, 1, 0.36, 1]
@@ -53,9 +53,9 @@ function SectionCard({
     return (
       <div className="wk-card wk-card--contact">
         <div className="wk-card-head">
-          <span className="wk-card-no">{section.no}</span>
+          {section.no && <span className="wk-card-no">{section.no}</span>}
           <h3 className="wk-contact-title">{section.title}</h3>
-          <span className="wk-card-tagline">{section.tagline}</span>
+          {section.tagline && <span className="wk-card-tagline">{section.tagline}</span>}
         </div>
         <div className="wk-contact-links">
           {section.contact.map((c) => (
