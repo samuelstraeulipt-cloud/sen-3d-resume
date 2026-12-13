@@ -1769,3 +1769,99 @@ canvas {
 }
 
 @media (pointer: coarse) { .hm-br { display: none; } }
+
+/* ---------- Top bar: name + jump links + Contact (all screens) ---------- */
+.topnav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(22px, 3.2vh, 38px) clamp(36px, 3vw, 50px) 14px;
+  pointer-events: none;
+  transition: background 0.35s ease;
+}
+.topnav > * { pointer-events: auto; }
+.topnav--solid { background: linear-gradient(to bottom, rgba(13, 17, 25, 0.78), rgba(13, 17, 25, 0)); }
+/* the name belongs to the first screen; further down only the links and Contact stay */
+.topnav--solid .tn-name { opacity: 0; pointer-events: none; }
+.tn-name { transition: opacity 0.35s ease; display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink); }
+.tn-name-main { font-size: 13px; letter-spacing: 0.12em; color: rgba(244, 241, 234, 0.9); }
+.tn-name-sub { font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(244, 241, 234, 0.55); }
+.tn-links { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
+.tn-link {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.75);
+  text-decoration: none;
+  padding: 12px 2px;
+  transition: color 0.2s;
+}
+.tn-link:hover { color: var(--ink); }
+.tn-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #9fbfa0;
+  color: #0d1117;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.tn-cta:hover { background: #b3d0b4; box-shadow: 0 0 0 4px rgba(159, 191, 160, 0.22); }
+
+/* ---------- Headline line under "About Samuel" ---------- */
+.about-pitch {
+  margin: 0 0 1em;
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #c9dcc9;
+}
+
+/* ---------- Timeline contrast: brighter dates and job titles ---------- */
+.tl-period { color: rgba(244, 241, 234, 0.9); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.tl-role { color: rgba(244, 241, 234, 0.92); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.tl-points li { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+
+/* ---------- No-WebGL fallback: still image of the avatar ---------- */
+.scene-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+
+/* ---------- Diagram enlarge (phones) ---------- */
+.wk-diagram-hint { display: none; }
+.lb--diagram { flex-direction: column; }
+.lb-scroll { max-width: 100vw; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0 16px; cursor: default; }
+.lb-scroll img { display: block; height: min(48vh, 440px); width: auto; max-width: none; }
+
+@media (max-width: 640px) {
+  .topnav { padding: 12px 16px 18px; gap: 10px; background: linear-gradient(to bottom, rgba(13, 17, 25, 0.6), rgba(13, 17, 25, 0)); }
+  .tn-name-main { font-size: 12px; letter-spacing: 0.06em; }
+  .tn-name-sub { display: none; }
+  .tn-links { gap: 12px; }
+  .tn-link { font-size: 10px; letter-spacing: 0.12em; padding: 14px 0; }
+  .tn-cta { min-height: 44px; padding: 0 14px; font-size: 10px; letter-spacing: 0.12em; }
+
+  /* corner labels: readable size */
+  .hero-meta { font-size: 11px; letter-spacing: 0.18em; }
+  .hm-right { display: none; }
+
+  /* 44px tap targets */
+  .wk-btn, .tl-photo-btn, .site-footer--a .sf-top { min-height: 44px; display: inline-flex; align-items: center; }
+  .tl-photo-thumb { width: 56px; height: 56px; }
+
+  /* diagrams: tap to enlarge */
+  .wk-card-diagram { position: relative; flex-direction: column; gap: 6px; }
+  .wk-card-diagram img { cursor: zoom-in; }
+  .wk-diagram-hint { display: block; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(244, 241, 234, 0.5); }
+}

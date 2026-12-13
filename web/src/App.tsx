@@ -8,6 +8,17 @@ import NoiseOverlay from './ui/NoiseOverlay'
 import Resume from './ui/Resume'
 import Works from './ui/Works'
 import LoadingScreen from './ui/LoadingScreen'
+import TopNav from './ui/TopNav'
+
+// Devices without WebGL (very old phones, some locked-down browsers) get a still image of the avatar
+const HAS_WEBGL = (() => {
+  try {
+    const c = document.createElement('canvas')
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
+  } catch {
+    return false
+  }
+})()
 import { useStore } from './store'
 
 function Backdrop() {
@@ -26,12 +37,14 @@ type Lang = 'en' | 'zh'
 const COPY = {
   en: {
     title: 'About Samuel',
+    pitch: 'MSc Banking & Finance · AI automation that saves 4–6 hours a week · Open to roles from May 2027',
     paragraphs: [
       "After almost a decade as a self-employed personal trainer, I decided to take a new path into finance. I study at ZHAW in Winterthur and at SKEMA Business School in Paris to build professional knowledge at the highest level in a field I'm passionate about.",
     ],
   },
   zh: {
     title: 'About Samuel',
+    pitch: 'MSc Banking & Finance · AI automation that saves 4–6 hours a week · Open to roles from May 2027',
     paragraphs: [
       "After almost a decade as a self-employed personal trainer, I decided to take a new path into finance. I study at ZHAW in Winterthur and at SKEMA Business School in Paris to build professional knowledge at the highest level in a field I'm passionate about.",
     ],
@@ -39,7 +52,7 @@ const COPY = {
 }
 
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
-  const { title, paragraphs } = COPY[lang]
+  const { title, pitch, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
   // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
   // Fade/blur driven by page scroll (first ~45% of a screen), so the effect doesn't depend on where
@@ -68,6 +81,9 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
           <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
             {title}
           </motion.h1>
+          <motion.p className="about-pitch" style={{ y: bodyY }}>
+            {pitch}
+          </motion.p>
           {paragraphs.map((p, i) => (
             <motion.p key={i} className="about-body" style={{ y: bodyY }}>
               {p}
@@ -124,10 +140,15 @@ export default function App() {
   return (
     <>
       {/* 加载遮罩：模型全部加载完成前覆盖全屏，完成后淡出 */}
-      <LoadingScreen />
+      {HAS_WEBGL && <LoadingScreen />}
+      <TopNav />
 
       {/* 固定的 3D 背景 */}
       <div className="scene-bg">
+        {!HAS_WEBGL && (
+          <img className="scene-fallback" src={`${import.meta.env.BASE_URL}fallback.jpg`} alt="3D cartoon avatar of Samuel Sträuli in a navy suit, surrounded by thought bubbles" />
+        )}
+        {HAS_WEBGL && (
         <Canvas
           shadows={{ type: THREE.PCFShadowMap }}
           dpr={[1, 1.5]}
@@ -140,6 +161,7 @@ export default function App() {
             <Scene />
           </Suspense>
         </Canvas>
+        )}
       </div>
 
       {/* 滚动渐暗蒙层 */}
@@ -172,11 +194,6 @@ export default function App() {
         <span className="hero-mark tr">+</span>
         <span className="hero-mark bl">+</span>
         <span className="hero-mark br">+</span>
-        <div className="hero-meta hm-tl">
-          <span className="hm-name">Samuel Sträuli</span>
-          <span>Finance · Fintech · AI Automation</span>
-        </div>
-        <div className="hero-meta hm-tr">Portfolio — 2026</div>
         <div className="hero-meta hm-bl">Build · Automate · Grow</div>
         {new URLSearchParams(window.location.search).get('spin') !== '0' && (
           <div className="hero-meta hm-br">Drag to look around · Pinch to zoom</div>

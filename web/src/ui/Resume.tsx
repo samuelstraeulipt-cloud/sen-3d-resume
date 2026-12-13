@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SOCIAL_ICONS } from './SocialIcons'
 import { FOCUS_POINTS } from '../data/focusPoints'
@@ -195,7 +196,7 @@ function PhotoButton({ photos }: { photos: NonNullable<ResumeEntry['photos']> })
         <div className="tl-photo-strip">
           {photos.items.slice(0, 4).map(([, t], i) => (
             <button key={i} className="tl-photo-thumb" onClick={() => setOpen(i)} aria-label={`Open photo ${i + 1}`}>
-              <img src={t} alt="" loading="lazy" />
+              <img src={t} alt={`Competition photo ${i + 1}`} loading="lazy" />
             </button>
           ))}
         </div>
@@ -203,6 +204,7 @@ function PhotoButton({ photos }: { photos: NonNullable<ResumeEntry['photos']> })
           {photos.label} <span aria-hidden="true">({n}) →</span>
         </button>
       </motion.div>
+      {createPortal(
       <AnimatePresence>
         {open !== null && (
           <motion.div
@@ -238,7 +240,9 @@ function PhotoButton({ photos }: { photos: NonNullable<ResumeEntry['photos']> })
             <div className="lb-count">{open + 1} / {n}</div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body,
+      )}
     </>
   )
 }
@@ -292,7 +296,7 @@ function Entry({ entry, index }: { entry: ResumeEntry; index: number }) {
 export default function Resume({ lang }: { lang: 'en' | 'zh' }) {
   const data = RESUME[lang]
   return (
-    <section className="resume" lang={lang}>
+    <section className="resume" id="resume" lang={lang}>
       <motion.h2
         className="resume-title"
         initial={{ opacity: 0, y: 20 }}

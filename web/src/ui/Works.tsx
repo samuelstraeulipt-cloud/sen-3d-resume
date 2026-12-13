@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
@@ -47,11 +48,13 @@ function SectionCard({
   onOpen: (item: WorkListItem) => void
 }) {
   const [coverError, setCoverError] = useState(false)
+  const [zoom, setZoom] = useState(false) // phones: tap a diagram to see it larger
   const cover = SECTION_COVERS[section.id]
+  const diagramSrc = section.diagram ? (ACCENT ? section.diagram.replace(/\.png$/, `-${ACCENT}.png`) : section.diagram) : ''
   if (section.contact) {
     // Closing card: big heading and two contact links (mirrors "Reach out" on samuelstraeuli.com)
     return (
-      <div className="wk-card wk-card--contact">
+      <div className="wk-card wk-card--contact" id="contact">
         <div className="wk-card-head">
           {section.no && <span className="wk-card-no">{section.no}</span>}
           <h3 className="wk-contact-title">{section.title}</h3>
@@ -85,8 +88,37 @@ function SectionCard({
         </div>
         {section.lead && <p className="wk-card-lead">{section.lead}</p>}
         <div className="wk-card-diagram">
-          <img src={ACCENT ? section.diagram.replace(/\.png$/, `-${ACCENT}.png`) : section.diagram} alt={`How ${section.title} works`} loading="lazy" />
+          <img
+            src={diagramSrc}
+            alt={`How ${section.title} works`}
+            loading="lazy"
+            onClick={() => window.innerWidth <= 640 && setZoom(true)}
+          />
+          <span className="wk-diagram-hint" aria-hidden="true">Tap to enlarge</span>
         </div>
+        {createPortal(
+        <AnimatePresence>
+          {zoom && (
+            <motion.div
+              className="lb lb--diagram"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`How ${section.title} works`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setZoom(false)}
+            >
+              <div className="lb-scroll" onClick={(e) => e.stopPropagation()}>
+                <img src={diagramSrc} alt={`How ${section.title} works`} />
+              </div>
+              <div className="lb-count">Swipe sideways · tap outside to close</div>
+              <button className="lb-close" aria-label="Close" onClick={() => setZoom(false)}>✕</button>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+        )}
         <div className="wk-card-actions">
           {section.actions?.map((a, i) => (
             <a key={i} className="wk-btn wk-btn--primary" href={a.href} target="_blank" rel="noopener noreferrer">
@@ -111,7 +143,7 @@ function SectionCard({
       </div>
       <div className="wk-card-cover">
         {cover && !coverError ? (
-          <img src={cover} alt="" onError={() => setCoverError(true)} />
+          <img src={cover} alt={section.title} onError={() => setCoverError(true)} />
         ) : (
           <div className="wk-card-cover-ph" aria-hidden="true">
             <span className="wk-card-cover-no">{section.no}</span>
@@ -322,7 +354,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
   }, [active])
 
   return (
-    <section className="works" lang={lang} ref={innerRef} data-accent={ACCENT}>
+    <section className="works" id="works" lang={lang} ref={innerRef} data-accent={ACCENT}>
       <div
         className="wk-gallery"
         ref={galleryRef}
