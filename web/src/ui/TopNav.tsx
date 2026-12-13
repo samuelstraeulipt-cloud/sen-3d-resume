@@ -46,7 +46,7 @@ export default function TopNav() {
         <span className="tn-name-main">Samuel Sträuli</span>
         <span className="tn-name-sub">Finance · Fintech · AI Automation</span>
       </a>
-      <div className="tn-links">
+      <div className="tn-links" role="group" aria-label="Sections">
         <a href="#resume" className="tn-link" onClick={go('resume')}>
           Résumé
         </a>

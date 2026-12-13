@@ -1865,3 +1865,27 @@ canvas {
   .wk-card-diagram img { cursor: zoom-in; }
   .wk-diagram-hint { display: block; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(244, 241, 234, 0.5); }
 }
+
+/* ---------- 2026-12-13: nav moved to the bottom left, grey/white Contact ---------- */
+.tn-links {
+  position: fixed;
+  left: clamp(36px, 3vw, 50px);
+  bottom: clamp(22px, 3.2vh, 38px);
+  gap: 6px;
+  padding: 5px 5px 5px 18px;
+  border-radius: 999px;
+  background: rgba(13, 17, 25, 0.55);
+  border: 1px solid rgba(244, 241, 234, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+.tn-link { padding: 10px 10px; }
+.tn-cta { background: rgba(244, 241, 234, 0.14); color: #f4f1ea; border: 1px solid rgba(244, 241, 234, 0.45); margin-left: 6px; }
+.tn-cta:hover { background: #f4f1ea; color: #14171c; box-shadow: none; }
+.topnav--solid { background: none; }
+@media (max-width: 640px) {
+  .topnav { background: none; }
+  .tn-links { left: 16px; bottom: 16px; padding: 3px 3px 3px 14px; gap: 2px; }
+  .tn-link { padding: 14px 8px; }
+}

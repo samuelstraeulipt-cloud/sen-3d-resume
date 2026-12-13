@@ -37,14 +37,12 @@ type Lang = 'en' | 'zh'
 const COPY = {
   en: {
     title: 'About Samuel',
-    pitch: 'MSc Banking & Finance · AI automation that saves 4–6 hours a week · Open to roles from May 2027',
     paragraphs: [
       "After almost a decade as a self-employed personal trainer, I decided to take a new path into finance. I study at ZHAW in Winterthur and at SKEMA Business School in Paris to build professional knowledge at the highest level in a field I'm passionate about.",
     ],
   },
   zh: {
     title: 'About Samuel',
-    pitch: 'MSc Banking & Finance · AI automation that saves 4–6 hours a week · Open to roles from May 2027',
     paragraphs: [
       "After almost a decade as a self-employed personal trainer, I decided to take a new path into finance. I study at ZHAW in Winterthur and at SKEMA Business School in Paris to build professional knowledge at the highest level in a field I'm passionate about.",
     ],
@@ -52,7 +50,7 @@ const COPY = {
 }
 
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
-  const { title, pitch, paragraphs } = COPY[lang]
+  const { title, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
   // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
   // Fade/blur driven by page scroll (first ~45% of a screen), so the effect doesn't depend on where
@@ -81,9 +79,6 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
           <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
             {title}
           </motion.h1>
-          <motion.p className="about-pitch" style={{ y: bodyY }}>
-            {pitch}
-          </motion.p>
           {paragraphs.map((p, i) => (
             <motion.p key={i} className="about-body" style={{ y: bodyY }}>
               {p}
@@ -194,7 +189,6 @@ export default function App() {
         <span className="hero-mark tr">+</span>
         <span className="hero-mark bl">+</span>
         <span className="hero-mark br">+</span>
-        <div className="hero-meta hm-bl">Build · Automate · Grow</div>
         {new URLSearchParams(window.location.search).get('spin') !== '0' && (
           <div className="hero-meta hm-br">Drag to look around · Pinch to zoom</div>
         )}

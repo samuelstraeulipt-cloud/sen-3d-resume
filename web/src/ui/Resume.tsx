@@ -80,7 +80,7 @@ const ENTRIES: ResumeEntry[] = [
     points: [
       'Ranked #2 in the Financial Times Masters in Finance ranking 2026',
       'Amazing teachers who changed how I see finance and fintech',
-      'Algorithm design, big data & AI, Python, blockchain & crypto assets, valuation',
+      'Algorithm Design, Big Data & AI, Python, Blockchain & Crypto Assets, Valuation',
     ],
   },
   {
