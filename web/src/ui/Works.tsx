@@ -125,11 +125,6 @@ function SectionCard({
               {a.label}
             </a>
           ))}
-          {section.slug && (
-            <button className="wk-btn" onClick={() => onOpen({ name: section.title, meta: section.tagline, slug: section.slug })}>
-              Details →
-            </button>
-          )}
         </div>
       </div>
     )
