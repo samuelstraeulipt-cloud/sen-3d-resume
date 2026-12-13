@@ -1892,3 +1892,37 @@ canvas {
 /* nav pill only on the first screen: it fades out once the page is scrolled (2026-12-13) */
 .tn-links { transition: opacity 0.35s ease, visibility 0.35s; }
 .topnav--solid .tn-links { opacity: 0; visibility: hidden; pointer-events: none; }
+/* nav in the style of the old corner label ("Build · Automate · Grow"), clickable with a hover (2026-12-13) */
+.tn-links {
+  left: calc(clamp(16px, 2.4vh, 30px) + 20px);
+  bottom: calc(clamp(16px, 2.4vh, 30px) + 16px - 12px);
+  gap: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.tn-links .tn-link {
+  padding: 12px 0;
+  font-size: clamp(9px, 0.9vw, 11px);
+  letter-spacing: 0.26em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.46);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1px;
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 9px);
+  transition: color 0.2s, background-size 0.25s;
+}
+.tn-links .tn-link:hover,
+.tn-links .tn-link:focus-visible { color: #f4f1ea; background-size: calc(100% - 0.26em) 1px; }
+.tn-dot { margin: 0 0.7em; font-size: clamp(9px, 0.9vw, 11px); color: rgba(244, 241, 234, 0.46); }
+@media (max-width: 640px) {
+  .tn-links { left: calc(clamp(16px, 2.4vh, 30px) + 20px); bottom: calc(clamp(16px, 2.4vh, 30px) + 4px); padding: 0; }
+  .tn-links .tn-link { font-size: 11px; letter-spacing: 0.18em; padding: 14px 0; }
+  .tn-dot { font-size: 11px; margin: 0 0.6em; }
+}

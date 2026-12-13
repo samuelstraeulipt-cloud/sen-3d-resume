@@ -50,10 +50,12 @@ export default function TopNav() {
         <a href="#resume" className="tn-link" onClick={go('resume')}>
           Résumé
         </a>
+        <span className="tn-dot" aria-hidden="true">·</span>
         <a href="#works" className="tn-link" onClick={go('works')}>
           Works
         </a>
-        <a href="#contact" className="tn-cta" onClick={go('contact')}>
+        <span className="tn-dot" aria-hidden="true">·</span>
+        <a href="#contact" className="tn-link" onClick={go('contact')}>
           Contact
         </a>
       </div>
