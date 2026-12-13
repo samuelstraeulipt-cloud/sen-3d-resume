@@ -1889,3 +1889,6 @@ canvas {
   .tn-links { left: 16px; bottom: 16px; padding: 3px 3px 3px 14px; gap: 2px; }
   .tn-link { padding: 14px 8px; }
 }
+/* nav pill only on the first screen: it fades out once the page is scrolled (2026-12-13) */
+.tn-links { transition: opacity 0.35s ease, visibility 0.35s; }
+.topnav--solid .tn-links { opacity: 0; visibility: hidden; pointer-events: none; }
