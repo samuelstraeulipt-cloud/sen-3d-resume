@@ -196,7 +196,7 @@ export default function App() {
       </motion.div>
 
       {/* 全屏胶片噪点蒙层（multiply 混合） */}
-      <NoiseOverlay />
+      {HAS_WEBGL && <NoiseOverlay />}
 
       {/* 可滚动内容 */}
       <main className="content">

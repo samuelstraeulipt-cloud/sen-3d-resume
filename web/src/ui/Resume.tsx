@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SOCIAL_ICONS } from './SocialIcons'
-import { FOCUS_POINTS, STICKERS } from '../data/focusPoints'
+import { FOCUS_POINTS, RESUME_ORDER } from '../data/focusPoints'
 
 // 履历数据（双语）。英文为译稿，可按需润色。
 interface ResumeGroup {
@@ -96,9 +96,9 @@ const ENTRIES: ResumeEntry[] = [
 ]
 
 // 履历数据：英文为主，中文开关已隐藏，两种语言共用同一份内容。
-// ENTRIES is written oldest first; the site shows it newest first (the frozen ?style=stickers
-// version keeps the old order). Entry i must match FOCUS_POINTS[i] (data/focusPoints.ts).
-const SHOWN = STICKERS ? ENTRIES : [...ENTRIES].reverse()
+// ENTRIES is written oldest first; the order on the site is RESUME_ORDER (data/focusPoints.ts),
+// which also sets the matching thought bubble for each entry.
+const SHOWN = RESUME_ORDER.map((i) => ENTRIES[i])
 const RESUME: Record<'en' | 'zh', { title: string; entries: ResumeEntry[] }> = {
   en: { title: 'Résumé', entries: SHOWN },
   zh: { title: 'Résumé', entries: SHOWN },
