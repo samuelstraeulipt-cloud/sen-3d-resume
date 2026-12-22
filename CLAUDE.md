@@ -45,7 +45,7 @@ Every tunable in the scene (lights, camera, depth-of-field, Bloom, character pos
 ## Works content system (look here to change content)
 
 - **List**: `src/data/works.ts` — section / work titles, meta, tags, external links, and cover mapping (`SECTION_COVERS`). Pure data; `Works.tsx` only renders it.
-- **Moving graphics**: project cards with a `motion` line in works.ts play a looping process graphic. `src/ui/workMotionScenes.ts` holds one scene per section id (each a pure function of time); `src/ui/WorkMotion.tsx` plays it. The still `public/diagrams/*.png` are only used by the frozen `?style=stickers` version.
+- **Moving graphics**: project cards with `motion: true` in works.ts play a looping process graphic. `src/ui/workMotionScenes.ts` holds one scene per section id (each a pure function of time); `src/ui/WorkMotion.tsx` plays it. The still `public/diagrams/*.png` are only used by the frozen `?style=stickers` version.
 - **Detail**: one `src/content/works/<slug>.md` per work (frontmatter + markdown, spec in `src/data/workDocs.ts`), linked via the `slug` on each item in works.ts.
   - **This repo ships without concrete work details**: `content/works/` has only an `example.md` template (its slug matches no work, so it never renders); opening a detail falls back to a **shared placeholder** (intro text + image/video placeholder + empty jump button, copy in `works.ts`'s `detailPlaceholder / phImageLabel / phButtonLabel`). Drop in a `<slug>.md` following `example.md` to render a full detail.
 - **Media**: put images / videos in `public/works/<slug>/` and reference them from the md with `/works/...` absolute paths. `public/works/` is gitignored by default (only the 4 section `covers/` are kept), see `.gitignore`.

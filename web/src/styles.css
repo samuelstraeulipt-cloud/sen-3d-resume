@@ -1929,14 +1929,8 @@ canvas {
 
 /* ---------- Moving project graphics (WorkMotion.tsx, 2026-12-22) ---------- */
 @font-face { font-family: 'Inter Motion'; src: url('/fonts/inter-latin-var.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-.wm { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.wm { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
 .wm svg { display: block; width: 100%; height: auto; min-height: 0; max-height: 46vh; }
-.wm-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.wm-note { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 13px; line-height: 1.5; color: rgba(244, 241, 234, 0.62); }
-.wm-note b { color: var(--ink); font-weight: 600; }
-.wm-toggle { flex: none; min-height: 44px; margin-left: auto; padding: 0 4px; border: none; background: none; color: rgba(244, 241, 234, 0.62); font: inherit; font-size: 13px; cursor: pointer; }
-.wm-toggle:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.wm-toggle:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 4px; }
 .wm text { font-family: 'Inter Motion', 'Helvetica Neue', Arial, sans-serif; fill: var(--ink); }
 .wm svg .h { font-size: 21px; letter-spacing: 2.4px; fill: #b9bdbf; }
 .wm svg .h tspan { font-weight: 700; fill: var(--ink); }

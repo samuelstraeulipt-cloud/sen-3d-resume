@@ -91,7 +91,7 @@ function SectionCard({
           <span className="wk-card-tagline">{section.tagline}</span>
         </div>
         {section.lead && <p className="wk-card-lead">{section.lead}</p>}
-        {!still && <WorkMotion id={section.id} title={section.title} note={section.motion} />}
+        {!still && <WorkMotion id={section.id} title={section.title} />}
         {still && <div className="wk-card-diagram">
           <img
             src={diagramSrc}

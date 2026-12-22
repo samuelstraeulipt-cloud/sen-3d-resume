@@ -1,16 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { SCENES, type Stage } from './workMotionScenes'
 
 const STEP_X = [0, 460, 924] // left edge of each step when a phone shows one step at a time
 const ease = (x: number) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c) }
 
 // Plays one project's process as a loop while it is on screen. Phones follow the action step by
-// step; visitors who prefer reduced motion get the finished frame (and can still press play).
-export default function WorkMotion({ id, title, note }: { id: string; title: string; note?: string[] }) {
+// step; visitors who prefer reduced motion get the finished frame.
+export default function WorkMotion({ id, title }: { id: string; title: string }) {
   const svgRef = useRef<SVGSVGElement>(null)
-  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const pausedRef = useRef(paused)
-  useEffect(() => { pausedRef.current = paused }, [paused])
 
   useEffect(() => {
     const svg = svgRef.current
@@ -30,8 +27,9 @@ export default function WorkMotion({ id, title, note }: { id: string; title: str
     s.len = (k, p, o) => { el[k].style.strokeDashoffset = String(1 - p); el[k].style.opacity = String(p ? o : 0) }
 
     const phone = window.matchMedia('(max-width: 640px)')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const T = scene.duration
-    let t = pausedRef.current ? T - 1.2 : 0
+    let t = still ? T - 1.2 : 0
     const draw = () => {
       scene.draw(s, t, 1 - ease((t - T + 0.6) / 0.6))
       let x = 0
@@ -48,19 +46,20 @@ export default function WorkMotion({ id, title, note }: { id: string; title: str
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
-      if (!pausedRef.current) { t = (t + dt) % T; draw() }
+      t = (t + dt) % T
+      draw()
       raf = requestAnimationFrame(tick)
     }
     // Only runs on screen, and starts from the beginning each time it comes into view
     const seen = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(raf)
       if (!e.isIntersecting) return
-      if (!pausedRef.current) t = 0
+      t = 0
       last = performance.now()
       draw()
       raf = requestAnimationFrame(tick)
     }, { threshold: 0.4 })
-    seen.observe(svg)
+    if (!still) seen.observe(svg)
     phone.addEventListener('change', draw)
     return () => {
       cancelAnimationFrame(raf)
@@ -72,12 +71,6 @@ export default function WorkMotion({ id, title, note }: { id: string; title: str
   return (
     <div className="wm">
       <svg ref={svgRef} role="img" aria-label={`How ${title} works, step by step`} viewBox="0 0 1360 530" />
-      <div className="wm-foot">
-        {note && <p className="wm-note"><b>{note[0]}</b>{note.slice(1).map((n) => <span key={n}>{n}</span>)}</p>}
-        <button className="wm-toggle" onClick={() => setPaused((p) => !p)} aria-label={`${paused ? 'Play' : 'Pause'} the ${title} animation`}>
-          {paused ? 'Play' : 'Pause'}
-        </button>
-      </div>
     </div>
   )
 }
