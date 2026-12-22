@@ -2,9 +2,11 @@ import { useEffect, useRef } from 'react'
 import { SCENES, type Stage } from './workMotionScenes'
 
 const STEP_X = [0, 460, 924] // left edge of each step when a phone shows one step at a time
+const PLAY_AT = 0.8 // visible share of the graphic that starts it …
+const RESET_AT = 0.5 // … and below which it resets
 const ease = (x: number) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c) }
 
-// Plays one project's process as a loop while it is on screen. Phones follow the action step by
+// Plays one project's process as a loop while it is in view. Phones follow the action step by
 // step; visitors who prefer reduced motion get the finished frame.
 export default function WorkMotion({ id, title }: { id: string; title: string }) {
   const svgRef = useRef<SVGSVGElement>(null)
@@ -50,15 +52,23 @@ export default function WorkMotion({ id, title }: { id: string; title: string })
       draw()
       raf = requestAnimationFrame(tick)
     }
-    // Only runs on screen, and starts from the beginning each time it comes into view
-    const seen = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(raf)
-      if (!e.isIntersecting) return
-      t = 0
-      last = performance.now()
-      draw()
-      raf = requestAnimationFrame(tick)
-    }, { threshold: 0.4 })
+    // Starts from the beginning once the graphic is (almost) fully in view, and goes back to its
+    // first frame once it is scrolled away, so the neighbour peeking in at the edge stays still.
+    let playing = false
+    const seen = new IntersectionObserver((entries) => {
+      const visible = entries[entries.length - 1].intersectionRatio
+      if (!playing && visible >= PLAY_AT) {
+        playing = true
+        t = 0
+        last = performance.now()
+        raf = requestAnimationFrame(tick)
+      } else if (playing && visible < RESET_AT) {
+        playing = false
+        cancelAnimationFrame(raf)
+        t = 0
+        draw()
+      }
+    }, { threshold: [0, RESET_AT, PLAY_AT] })
     if (!still) seen.observe(svg)
     phone.addEventListener('change', draw)
     return () => {
