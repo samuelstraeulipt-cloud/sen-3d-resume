@@ -38,6 +38,9 @@ export interface WorkSection {
   // Project sections (one per thing built with Claude): a big white-on-transparent diagram,
   // a short lead, buttons, and the slug of the detail page opened by "Details".
   diagram?: string
+  // Set = show the moving graphic (ui/workMotionScenes.ts, same id) instead of the still diagram;
+  // the texts are the small line below it, the first one bold
+  motion?: string[]
   lead?: string
   actions?: { label: string; href: string }[]
   slug?: string
@@ -67,6 +70,7 @@ const SECTIONS: WorkSection[] = [
         tagline: 'Web app · built with Claude Code for BLG Sports Club',
         lead: 'The staff app my team of 32 uses every day: a coach ticks a session they can\'t make, it goes out for cover, an admin confirms – no message threads, no spreadsheets.',
         diagram: `${import.meta.env.BASE_URL}diagrams/teamhub.png`,
+        motion: ['Always live', 'Schedule', 'Team absences', 'Front desk'],
         actions: [{ label: 'Open the live demo ↗', href: 'https://claude.ai/artifact/11KqaY4GNppHWvVB9vyQ9Y' }],
         slug: 'blg-teamhub',
       },
@@ -77,6 +81,7 @@ const SECTIONS: WorkSection[] = [
         tagline: 'Claude Skills · Google Calendar · Gmail',
         lead: 'Runs the back office of my coaching business: it checks last week against my calendar, plans next week and bills at the right moment. Weekly admin went from 1–2 hours to 10 minutes.',
         diagram: `${import.meta.env.BASE_URL}diagrams/admin.png`,
+        motion: ['In the zip', 'README', 'User guide (PDF)'],
         actions: [{ label: 'Download the setup (.zip)', href: 'https://samuelstraeuli.com/wp-content/uploads/2026/09/personal-trainer-admin-assistant.zip' }],
         slug: 'pt-admin-assistant',
       },
@@ -87,6 +92,7 @@ const SECTIONS: WorkSection[] = [
         tagline: 'Claude Skill · 10+ years of coaching knowledge',
         lead: 'Asks four questions, then writes a complete 4-week strength cycle with progression, log fields and a print-ready PDF. Saves me about two hours a week.',
         diagram: `${import.meta.env.BASE_URL}diagrams/training.png`,
+        motion: ['What you get', '4-week cycle', 'Log fields', 'Print-ready PDF'],
         actions: [{ label: 'Download the skill (.zip)', href: 'https://samuelstraeuli.com/wp-content/uploads/2026/09/training-plan-generator.zip' }],
         slug: 'training-plan',
       },
@@ -97,6 +103,7 @@ const SECTIONS: WorkSection[] = [
         tagline: 'Obsidian + Claude Code · personal knowledge system',
         lead: 'My agent answers from sources I trust – papers, books, lectures, my own notes – linked into one knowledge graph, instead of the open internet.',
         diagram: `${import.meta.env.BASE_URL}diagrams/brain.png`,
+        motion: ['Answers built on knowledge I trust', 'The open internet is left out'],
         actions: [{ label: 'Watch the method ↗', href: 'https://www.youtube.com/watch?v=5EnC6RQDF3A' }],
         slug: 'second-brain',
       },

@@ -6,6 +6,8 @@ import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { WORKS, SECTION_COVERS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
 import { getWorkDoc } from '../data/workDocs'
+import { STICKERS } from '../data/focusPoints'
+import WorkMotion from './WorkMotion'
 
 // Works accent: sage (c) by default; ?accent=a|b previews volt / BLG green
 const ACCENT: string | undefined = (() => {
@@ -78,7 +80,9 @@ function SectionCard({
     )
   }
   if (section.diagram) {
-    // One project per card: title, lead, the white diagram, then the buttons
+    // One project per card: title, lead, the moving graphic (the frozen ?style=stickers version
+    // keeps the still diagram), then the buttons
+    const still = STICKERS || !section.motion
     return (
       <div className="wk-card wk-card--project">
         <div className="wk-card-head">
@@ -87,7 +91,8 @@ function SectionCard({
           <span className="wk-card-tagline">{section.tagline}</span>
         </div>
         {section.lead && <p className="wk-card-lead">{section.lead}</p>}
-        <div className="wk-card-diagram">
+        {!still && <WorkMotion id={section.id} title={section.title} note={section.motion} />}
+        {still && <div className="wk-card-diagram">
           <img
             src={diagramSrc}
             alt={`How ${section.title} works`}
@@ -95,7 +100,7 @@ function SectionCard({
             onClick={() => window.innerWidth <= 640 && setZoom(true)}
           />
           <span className="wk-diagram-hint" aria-hidden="true">Tap to enlarge</span>
-        </div>
+        </div>}
         {createPortal(
         <AnimatePresence>
           {zoom && (
