@@ -21,7 +21,7 @@
 export const STICKERS = new URLSearchParams(window.location.search).get('style') === 'stickers'
 export const RESUME_ORDER: readonly number[] = STICKERS
   ? [0, 1, 2, 3, 4, 5]
-  : [0, 3, 4, 2, 1, 5] // Linear Progression, ZHAW, SKEMA, CrossFit, MC Zürich, BLG
+  : [0, 5, 3, 4, 2, 1] // Linear Progression, BLG, ZHAW, SKEMA, CrossFit, MC Zürich
 export const FOCUS_POINTS: readonly string[] = RESUME_ORDER.map((i) => `focus-${i + 1}`)
 
 // 每个时间轴节点在相机动画里占的帧数（节点 k 落在第 k·FRAMES_PER_NODE 帧）。
